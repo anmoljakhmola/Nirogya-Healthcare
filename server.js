@@ -1,6 +1,7 @@
 // Serves the website, receives the lead form and runs the /admin page. No packages needed.
 import http from 'node:http';import fs from 'node:fs';import path from 'node:path';import zlib from 'node:zlib';import crypto from 'node:crypto';
 const PORT=process.env.PORT||3000,ROOT=path.resolve('dist'),DATA=process.env.DATA_DIR||'/data',FILE=path.join(DATA,'leads.json');
+let MAIN_HOST=null;const mainHost=()=>MAIN_HOST??(MAIN_HOST=(()=>{try{return new URL(CFG.domain).host}catch{return ''}})());
 const ENV=process.env,PASS=ENV.ADMIN_PASSWORD||'',HOOK=ENV.NOTIFY_WEBHOOK_URL||'';
 /* instant alerts: Telegram bot and/or WhatsApp (CallMeBot). Each is off until its settings are added in Coolify */
 const TG_TOKEN=(ENV.TELEGRAM_BOT_TOKEN||'').trim(),TG_CHATS=(ENV.TELEGRAM_CHAT_ID||'').split(',').map(x=>x.trim()).filter(Boolean);
@@ -123,8 +124,10 @@ async function admin(req,res,u){
 http.createServer(async(req,res)=>{try{
   const u=new URL(req.url,'http://x');let p;try{p=decodeURIComponent(u.pathname)}catch{p='/404'}
   if(p==='/healthz')return json(res,200,{ok:true});
-  const host=String(req.headers.host||'');if(host.startsWith('www.'))return go(res,`${CFG.domain}${req.url}`);
-  if(/\.(sslip\.io|nip\.io|traefik\.me)(:\d+)?$/.test(host))res.setHeader('X-Robots-Tag','noindex'); /* Coolify test links stay out of Google */
+  const host=String(req.headers.host||'');/* www.anything goes to the same address without www, so a second domain or a test domain keeps working */
+  if(host.startsWith('www.'))return go(res,`https://${host.slice(4).replace(/:\d+$/,'')}${req.url}`);
+  /* only the main domain from site-config.json is shown to Google; test links and other domains are not */
+  if(host.replace(/:\d+$/,'')!==mainHost())res.setHeader('X-Robots-Tag','noindex'); /* Coolify test links stay out of Google */
   if(p==='/api/lead')return req.method==='POST'?await lead(req,res):json(res,405,{error:'POST only'});
   if(p==='/api/reviews'){const d=await reviews();if(!d){res.writeHead(204,{...SEC,'Cache-Control':'public, max-age=600'});return res.end()}return json(res,200,d,{'Cache-Control':'public, max-age=1800'})}
   if(p.startsWith('/admin'))return await admin(req,res,u);
