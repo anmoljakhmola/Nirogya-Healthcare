@@ -10,6 +10,8 @@
   "pin": "160047",
   "clinic_hours": "Mon to Sat, 10 am to 7 pm. Sunday by appointment",
   "homecare_hours": "Home care support open 24 hours",
+  "clinic_hours_hi": "सोमवार से शनिवार, सुबह 10 से शाम 7 बजे। रविवार को अपॉइंटमेंट से",
+  "homecare_hours_hi": "घर पर देखभाल की सहायता 24 घंटे खुली",
   "facebook": "https://www.facebook.com/people/Nirogya-Careathome/pfbid0NK4VdKB3AvZD3Heg8utUMLJWTsFx5dS5mLFK252rSoZNW64ZwFqHpZtBjQhwgw21l/",
   "instagram": "https://www.instagram.com/nirogyacareathome/",
   "google_listing": "https://share.google/4CjHH4y1ehUX6pHyX",
@@ -20,5 +22,50 @@
   "google_indexed_services": [
     "nursing-care", "elderly-care", "patient-attendant", "live-in-24-hour-care",
     "icu-critical-care", "post-hospital-care", "newborn-baby-care", "physiotherapy-at-home"
-  ]
+  ],
+
+  "tracking": {
+    "_how": "Fill in only what you use. If gtm_id above is filled, leave these empty, or every lead is counted twice.",
+    "ga4_id": "",
+    "google_ads_id": "",
+    "google_ads_labels": { "form": "", "call": "", "whatsapp": "", "booking": "", "price": "" },
+    "meta_pixel_id": ""
+  },
+
+  "prices": {
+    "_how": "Prices in rupees for the 'What will it cost?' tool. Write one number like 900, or a range like [900, 1200]. Leave \"\" and the tool says the price is shared on a call.",
+    "Patient attendant": { "12 hours": "", "24 hours": "" },
+    "Elderly care": { "12 hours": "", "24 hours": "" },
+    "Nursing care": { "12 hours": "", "24 hours": "", "visit": "" },
+    "ICU care at home": { "12 hours": "", "24 hours": "" },
+    "Newborn baby care": { "12 hours": "", "24 hours": "" },
+    "Physiotherapy at home": { "visit": "" },
+    "Doctor visit at home": { "visit": "" },
+    "ECG": { "test": "" },
+    "PFT": { "test": "" },
+    "Sleep study": { "test": "" },
+    "EEG": { "test": "" },
+    "NCV": { "test": "" }
+  },
+
+  "booking": {
+    "_how": "Online booking page. days_ahead: how many days can be picked. closed_days: days with no bookings, 0 is Sunday and 6 is Saturday, for example [0]. Slot hours are 24-hour clock.",
+    "days_ahead": 14,
+    "closed_days": [],
+    "slots": [
+      { "from": 8, "to": 11, "en": "Morning", "hi": "सुबह" },
+      { "from": 11, "to": 14, "en": "Midday", "hi": "दोपहर" },
+      { "from": 14, "to": 17, "en": "Afternoon", "hi": "दोपहर बाद" },
+      { "from": 17, "to": 20, "en": "Evening", "hi": "शाम" }
+    ]
+  },
+
+  "reviews": {
+    "_how": "Google reviews on the website. Best: add GOOGLE_PLACES_API_KEY and GOOGLE_PLACE_ID in Coolify and they load from Google by themselves. Otherwise copy real reviews from the Google profile into list, word for word. Never write reviews yourself.",
+    "min_stars": 4,
+    "rating": "",
+    "count": "",
+    "url": "",
+    "list": []
+  }
 }

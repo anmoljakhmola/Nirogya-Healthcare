@@ -9,7 +9,7 @@ The old website stays live until Part 5. You can test everything before that.
 ## Part 1. Put the files on GitHub
 
 1. Right-click the zip file on your computer. Choose **Extract All** (Windows) or double-click it (Mac).
-2. Open the extracted folder. You should see about 38 files and no folders, including `Dockerfile`, `build.js` and `server.js`.
+2. Open the extracted folder. You should see about 48 files and no folders, including `Dockerfile`, `build.js` and `server.js`.
 3. Open **github.com** and log in.
 4. Click the **+** at the top right. Click **New repository**.
 5. In **Repository name** type `nirogya-website`.
@@ -114,7 +114,9 @@ Keep the Web app URL private. Anyone who has it can add rows to the sheet.
 
 ## Part 7. Google tracking and Search Console
 
-**Google Tag Manager**
+Use **either** Google Tag Manager **or** the direct IDs below, not both. Using both counts every lead twice.
+
+**Option A: Google Tag Manager**
 
 1. In GitHub open the repository and click `site-config.json`.
 2. Click the **pencil** icon.
@@ -131,13 +133,123 @@ The website sends these events to Tag Manager. Use them as triggers:
 | `whatsapp_click` | Someone tapped WhatsApp |
 | `callback_open` | Someone opened the call back box |
 
-For Google Ads, count `lead_form_submit` and `call_click` as conversions. Do not count `callback_open`.
+| `booking_submit` | A slot was requested on the booking page |
+| `price_lead` | Someone asked for the exact price in the cost tool |
+| `price_calc` | Someone started using the cost tool (not a lead) |
+| `map_pick` | Someone picked their area on the map |
+
+For Google Ads, count `lead_form_submit`, `booking_submit`, `price_lead` and `call_click` as conversions. Do not count `callback_open`, `price_calc` or `map_pick`.
+
+**Option B: direct IDs, without Tag Manager**
+
+1. In GitHub open `site-config.json` and click the **pencil** icon.
+2. Find the `"tracking"` block.
+3. GA4: in Google Analytics open **Admin**, then **Data streams**, then your website. Copy the **Measurement ID** (starts with `G-`). Paste it in `"ga4_id"`.
+4. Google Ads: in Google Ads open **Goals**, then **Conversions**, then **Summary**. Create one website conversion action for each of: Form, Call tap, WhatsApp tap, Booking, Price enquiry. Choose **Set up manually** and **Use Google tag**.
+5. Each action shows a code line like `send_to: 'AW-123456789/AbCdEfGh'`. Paste the part before the slash (`AW-123456789`) in `"google_ads_id"`. Paste the part after the slash into the matching label: `"form"`, `"call"`, `"whatsapp"`, `"booking"`, `"price"`.
+6. Meta: in **Events Manager** copy your **Pixel ID** (only numbers). Paste it in `"meta_pixel_id"`.
+7. Click **Commit changes**. In Coolify click **Redeploy**.
+
+Leave any line empty that you do not use. If `"booking"` or `"price"` is empty, those leads are counted under `"form"`. The tags load only after the visitor first taps or scrolls, so the website stays fast.
 
 **Search Console**
 
 1. Open **search.google.com/search-console** and add `nirogyacareathome.com`.
 2. Click **Sitemaps**.
 3. Type `sitemap.xml` and click **Submit**.
+
+## Part 8. Instant alerts on your phone
+
+Every new enquiry and booking can arrive on your phone within seconds. Telegram is free and official, so start with it.
+
+**Telegram (recommended)**
+
+1. On your phone open **Telegram**. Search for **BotFather** (it has a blue tick). Tap **Start**.
+2. Send `/newbot`. When asked for a name, send `Nirogya Leads`.
+3. When asked for a username, send a name that ends in `bot`, for example `nirogya_leads_bot`.
+4. BotFather replies with a **token** that looks like `123456789:AAH...`. Copy it. Keep it private.
+5. Create a Telegram group named `Nirogya leads`. Add the new bot and the people who should get the alerts.
+6. In the group, send `/start@nirogya_leads_bot` (use your bot's username).
+7. On a computer open this address, with your token in place of TOKEN: `https://api.telegram.org/botTOKEN/getUpdates`
+8. Find `"chat":{"id":` followed by a number that starts with a minus sign, like `-1001234567890`. Copy the number with the minus sign.
+9. In Coolify open **Environment Variables**. Click **+ Add**. Name: `TELEGRAM_BOT_TOKEN`. Value: the token. Click **Save**.
+10. Click **+ Add** again. Name: `TELEGRAM_CHAT_ID`. Value: the number from step 8. Click **Save**.
+11. Click **Redeploy**.
+12. Open your website's `/admin` page and log in. Click **Send a test alert**. The test message should arrive in the group.
+
+To send alerts to two groups, put both numbers in `TELEGRAM_CHAT_ID` with a comma between them.
+
+**WhatsApp (optional, through CallMeBot)**
+
+CallMeBot is an outside service. Its free plan is for personal use only, so for a business check its paid plan first.
+
+1. Open **callmebot.com** and open the **WhatsApp** API page. Save the bot's phone number shown there in your phone's contacts. The number changes from time to time, so always take it from that page.
+2. In WhatsApp, send that contact: `I allow callmebot to send me messages`
+3. Wait for the reply with your **API key**.
+4. In Coolify add a variable. Name: `WHATSAPP_ALERTS`. Value: your number with country code and no plus sign, a colon, then the key. Example: `919876543210:123456`
+5. For more phones, separate them with commas: `919876543210:123456,919812345678:654321`
+6. Click **Save**, then **Redeploy**. Use **Send a test alert** on the `/admin` page.
+
+The lead page shows at the top which alerts are on.
+
+## Part 9. Google reviews on the website
+
+The website has a "What families say" section on the home page and on every service page. It stays hidden until reviews are set up. Use only real reviews.
+
+**Option A: automatic from Google (recommended)**
+
+1. Open **console.cloud.google.com** and log in with the Google account that manages the business.
+2. Create a project named `Nirogya website`.
+3. Search for **Places API (New)** and click **Enable**. Google asks for a billing account. The website asks Google for reviews at most four times a day, about 120 times a month. Google's free allowance for this request is 1,000 a month.
+4. Open **APIs & Services**, then **Credentials**. Click **Create credentials**, then **API key**. Copy the key.
+5. Click the key. Under **API restrictions** choose **Restrict key** and tick only **Places API (New)**. Click **Save**.
+6. Find the clinic's **Place ID**: open Google's "Place ID Finder" page (search for it), type `Nirogya Healthcare`, pick the clinic and copy the ID (it starts with `ChIJ`).
+7. In Coolify add `GOOGLE_PLACES_API_KEY` with the key and `GOOGLE_PLACE_ID` with the ID. Click **Redeploy**.
+
+The site shows the overall rating, the number of reviews and up to three of the reviews Google returns that have 4 or 5 stars, with each reviewer's name as Google shows it. To change the 4-star minimum, edit `"min_stars"` in `site-config.json`.
+
+**Option B: typed in by hand**
+
+1. In GitHub open `site-config.json` and click the **pencil** icon.
+2. In the `"reviews"` block, type the Google rating in `"rating"` (for example `"4.9"`) and the number of reviews in `"count"`.
+3. Copy up to six real reviews from the Google profile into `"list"`, word for word, like this:
+
+        "list": [
+          { "author": "Name as shown on Google", "rating": 5, "text": "The review exactly as written.", "when": "2 weeks ago" }
+        ]
+
+4. Click **Commit changes**, then **Redeploy**.
+
+Never write or change a review yourself. Showing made-up reviews can break consumer law and Google's rules.
+
+## Part 10. Prices and booking times
+
+**Prices in "What will it cost?"**
+
+The cost tool is on the home page and at `/cost/`. Without prices it shows the plan and says the exact price comes on a call, which also brings leads. To show price ranges:
+
+1. In GitHub open `site-config.json` and click the **pencil** icon.
+2. In the `"prices"` block, type the client's prices in rupees. One number like `900`, or a range like `[900, 1200]`. Example: `"Patient attendant": { "12 hours": [900, 1200], "24 hours": 1600 }`
+3. Leave `""` for any price you do not want to show.
+4. Click **Commit changes**, then **Redeploy**.
+
+Shift prices are per day, `"visit"` is per visit, and `"test"` is per test. The tool multiplies them by the days or visits chosen and always adds that the final price is confirmed on a call.
+
+**Booking page**
+
+The booking page is at `/book/` for physiotherapy, home tests and doctor visits. In the `"booking"` block of `site-config.json` you can change:
+
+- `"days_ahead"`: how many days ahead can be picked. 14 is set.
+- `"closed_days"`: days with no bookings. 0 is Sunday and 6 is Saturday. For no Sunday bookings write `[0]`.
+- `"slots"`: the time slots. `"from"` and `"to"` use the 24-hour clock.
+
+A booking is a request. The team confirms it on WhatsApp or by phone, and the page says so.
+
+## Hindi pages
+
+The Hindi pages are under `/hi/`: the home page, the four service groups, all 30 services, the cost tool, booking, team and contact. Every page has a हिंदी / English switch at the top. The area pages (service in each sector) stay in English, and their switch opens the Hindi service page.
+
+Hindi text is in `hi-home-care.js`, `hi-other.js` and `hi-ui.js`, and the Hindi clinic timings are in `site-config.json`. The Hindi fonts are cut down to the letters the site uses, to keep pages fast. If you add a lot of new Hindi text, ask the developer to refresh `anek-deva.woff2` and `kalam-deva.woff2`.
 
 ---
 
@@ -152,6 +264,9 @@ All basic details are in `site-config.json`: phone, WhatsApp, email, address, ho
 | Sectors, villages, landmarks | `locations.js` |
 | General questions, conditions, guides | `pages.js` |
 | Doctors and team: names, roles, qualifications | `team.js` |
+| Hand-drawn scenes and their captions | `scenes.js` (drawings), `build.js` (captions, search for `CAP=`) |
+| Hindi text | `hi-home-care.js`, `hi-other.js`, `hi-ui.js` |
+| Prices, booking days and times, reviews, ad IDs | `site-config.json` |
 
 ### Uploading a new version of the website
 
@@ -185,5 +300,8 @@ To open everything at once, write:
 | Login says the password is not set | Add `ADMIN_PASSWORD` in Environment Variables, then Redeploy |
 | Red storage warning on the lead page | Do the storage steps in Part 3, then Redeploy |
 | No lead emails | Open the app's **Logs** and look for "Notification failed" |
+| No Telegram or WhatsApp alert | On `/admin` click **Send a test alert**. It shows the reason. Check the token, chat ID or key, then Redeploy |
+| Reviews do not show | The top of `/admin` says whether reviews are live, typed in or off. In **Logs** look for "Google reviews could not be loaded" |
+| Wrong prices in the cost tool | Check the `"prices"` block in `site-config.json`, then Redeploy |
 
 Map data: OpenStreetMap contributors (ODbL). Keep the small credit line in the footer.

@@ -1,12 +1,36 @@
 /* Nirogya website script. SERVICES and PLACES are filled in by build.js */
 (()=>{
 const S=__SERVICES__,P=__PLACES__,C=__CFG__;
+const HI=document.documentElement.lang==='hi-IN';
+/* every message the script shows, in English and Hindi */
+const T=HI?{choose:'चुनें, या पता न हो तो खाली छोड़ें',cat:{'home-care':'घर पर देखभाल',physiotherapy:'फिजियोथेरेपी',investigation:'घर पर जाँच','healing-therapies':'हीलिंग थेरेपी'},villages:'गाँव, कॉलोनी और दूसरे इलाके',sectors:'सेक्टर',outside:'चंडीगढ़ से बाहर',
+  name:'कृपया अपना नाम लिखें',phone:'कृपया सही मोबाइल नंबर लिखें',sending:'भेजा जा रहा है…',thanks:n=>`धन्यवाद, ${n}`,more:'बस एक टैप और',
+  okTxt:p=>`आपका अनुरोध हमें मिल गया है। हम आपको ${p} पर कॉल करेंगे। जल्दी हो तो अभी कॉल करें।`,failTxt:'फ़ॉर्म अभी नहीं जा सका। आपकी जानकारी WhatsApp पर तैयार है। नीचे टैप करके भेजें, या हमें कॉल करें।',
+  call:n=>'कॉल करें '+n,waMsg:'WhatsApp पर संदेश भेजें',waSend:'WhatsApp पर भेजें',cb:'कॉल बैक का अनुरोध',close:'बंद करें',
+  waText:d=>`नमस्ते Nirogya, मैं ${d.name} हूँ। मुझे ${d.service||'देखभाल में मदद'} चाहिए${d.place?', '+d.place+' में':''}। मेरा नंबर ${d.phone} है।${d.extra?' '+d.extra:''}`,
+  area:'आपका इलाका',here:'हमारा क्लिनिक यहीं है। ',far:k=>`हमारे सेक्टर 44-C क्लिनिक से सड़क से ${k.replace('about','लगभग')}। `,reach:'नर्स, अटेंडेंट और फिजियो यहाँ आ सकते हैं।',askIn:n=>`${n} में कॉल का अनुरोध करें`,seeAll:n=>`${n} का पूरा पेज`,notList:'यह हमारी सूची में नहीं है। कॉल करें, शायद हम वहाँ भी आते हों।',
+  place:n=>n.replace(/^Sector /,'सेक्टर ')}
+ :{choose:'Choose, or leave blank if unsure',cat:{'home-care':'Home care',physiotherapy:'Physiotherapy',investigation:'Tests at home','healing-therapies':'Healing therapies'},villages:'Villages, colonies and other areas',sectors:'Sectors',outside:'Outside Chandigarh',
+  name:'Please enter your name',phone:'Please enter a valid mobile number',sending:'Sending…',thanks:n=>`Thank you, ${n}`,more:'One more tap needed',
+  okTxt:p=>'Your request has reached us. We will call you on '+p+'. If it is urgent, call us now.',failTxt:'We could not send the form just now. Your details are ready on WhatsApp. Tap below to send them, or call us.',
+  call:n=>'Call '+n,waMsg:'Send a message on WhatsApp',waSend:'Send on WhatsApp',cb:'Request a callback',close:'Close',
+  waText:d=>`Hello Nirogya, I am ${d.name}. I need ${d.service||'help with care'}${d.place?' in '+d.place:''}. My number is ${d.phone}.${d.extra?' '+d.extra:''}`,
+  area:'Your area',here:'Our clinic is right here. ',far:k=>`${k[0].toUpperCase()+k.slice(1)} by road from our clinic in Sector 44-C. `,reach:'Nurses, attendants and physios can reach you here.',askIn:n=>'Ask for a call in '+n,seeAll:n=>'See all care in '+n,notList:'Not on our list. Call us, we may still cover it.',
+  place:n=>n};
 const $=(q,r=document)=>r.querySelector(q),$$=(q,r=document)=>[...r.querySelectorAll(q)];
 const calm=matchMedia('(prefers-reduced-motion:reduce)').matches,body=document.body;
 const get=k=>{try{return sessionStorage.getItem(k)||''}catch{return''}},put=(k,v)=>{try{sessionStorage.setItem(k,v)}catch{}};
 const dl=window.dataLayer=window.dataLayer||[];
 const here={service:body.dataset.s||'',place:body.dataset.l||''};
-const track=(event,x={})=>dl.push({event,page_path:location.pathname,service:x.service??here.service,place:x.place??here.place});
+/* ---------- measurement: Google Tag Manager, or GA4, Google Ads and Meta set in site-config.json ---------- */
+const TR=C.tr||{},LB=TR.labels||{};
+if(TR.ga4||TR.ads){window.gtag=function(){dl.push(arguments)};gtag('js',new Date());TR.ga4&&gtag('config',TR.ga4);TR.ads&&gtag('config',TR.ads)}
+if(TR.meta&&!window.fbq){const n=window.fbq=function(){n.callMethod?n.callMethod.apply(n,arguments):n.queue.push(arguments)};window._fbq=n;n.push=n;n.loaded=true;n.version='2.0';n.queue=[];fbq('init',TR.meta);fbq('track','PageView')}
+const CONV={lead_form_submit:['generate_lead','form','Lead'],price_lead:['generate_lead','price','Lead'],booking_submit:['generate_lead','booking','Schedule'],call_click:['click_to_call','call','Contact'],whatsapp_click:['click_whatsapp','whatsapp','Contact']};
+const track=(event,x={})=>{const d={event,page_path:location.pathname,service:x.service??here.service,place:x.place??here.place};dl.push(d);
+  const c=CONV[event];
+  if(window.gtag&&(TR.ga4||TR.ads)){gtag('event',c?c[0]:event,{form_type:x.form||event,service:d.service,place:d.place});const lab=c&&(LB[c[1]]||(['price','booking'].includes(c[1])?LB.form:''));if(TR.ads&&lab)gtag('event','conversion',{send_to:TR.ads+'/'+lab})}
+  if(window.fbq&&TR.meta&&c)fbq('track',c[2],{content_name:d.service||undefined})};
 
 /* ---------- where the visitor came from ---------- */
 const q=new URLSearchParams(location.search);
@@ -14,54 +38,54 @@ for(const k of['utm_source','utm_medium','utm_campaign','utm_term','utm_content'
 if(!get('first'))put('first',location.pathname);if(!get('ref')&&document.referrer&&!document.referrer.includes(location.host))put('ref',document.referrer.slice(0,300));
 
 /* ---------- forms ---------- */
-const CATN={'home-care':'Home care',physiotherapy:'Physiotherapy',investigation:'Tests at home','healing-therapies':'Healing therapies'};
 const wa=t=>`https://wa.me/${C.wa}?text=${encodeURIComponent(t)}`;
 function fill(f){
   const s=$('[name=service]',f),l=$('[name=place]',f);
-  if(s&&s.options.length<3){const now=s.value;s.length=0;s.add(new Option('Choose, or leave blank if unsure',''));let g,c;
-    for(const[sl,n,cat]of S){if(cat!==c){g=document.createElement('optgroup');g.label=CATN[c=cat];s.append(g)}g.append(new Option(n,n))}s.value=now||here.service;if(s.selectedIndex<0)s.value=''}
-  if(l&&l.options.length<3){const now=l.value;l.length=0;l.add(new Option('Choose your sector or area',''));let g,c;
-    for(const[sl,n,k]of P){if(k!==c){g=document.createElement('optgroup');g.label=(c=k)?'Villages, colonies and other areas':'Sectors';l.append(g)}g.append(new Option(n,n))}l.add(new Option('Outside Chandigarh','Outside Chandigarh'));l.value=now||here.place;if(l.selectedIndex<0)l.value=''}
+  if(s&&s.tagName==='SELECT'&&s.options.length<3){const now=s.value;s.length=0;s.add(new Option(s.dataset.ph||T.choose,''));let g,c;const only=s.dataset.only?s.dataset.only.split(','):null;
+    for(const[sl,n,cat,h]of S){if(only&&!only.includes(sl))continue;if(cat!==c){g=document.createElement('optgroup');g.label=T.cat[c=cat];s.append(g)}g.append(new Option(HI&&h?h:n,n))}s.value=now||here.service;if(s.selectedIndex<0)s.value=''}
+  if(l&&l.tagName==='SELECT'&&l.options.length<3){const now=l.value;l.length=0;l.add(new Option(l.dataset.ph||T.choose,''));let g,c;
+    for(const[sl,n,k]of P){if(k!==c){g=document.createElement('optgroup');g.label=(c=k)?T.villages:T.sectors;l.append(g)}g.append(new Option(T.place(n),n))}l.add(new Option(T.outside,'Outside Chandigarh'));l.value=now||here.place;if(l.selectedIndex<0)l.value=''}
   f.dataset.t=Date.now();
 }
 const phoneOk=v=>{const d=v.replace(/[^\d+]/g,'');return /^(\+?91|0)?[6-9]\d{9}$/.test(d)||/^\+(?!91)\d{8,14}$/.test(d)};
 function err(i,m){const e=i.closest('label').querySelector('.er');i.setAttribute('aria-invalid',!!m);e.textContent=m}
 async function send(f){
   const v=n=>($(`[name=${n}]`,f)?.value||'').trim(),name=$('[name=name]',f),ph=$('[name=phone]',f);
-  err(name,v('name').length<2?'Please enter your name':'');err(ph,phoneOk(v('phone'))?'':'Please enter a valid mobile number');
+  err(name,v('name').length<2?T.name:'');err(ph,phoneOk(v('phone'))?'':T.phone);
   const bad=$('[aria-invalid=true]',f);if(bad)return bad.focus();
-  const btn=$('button[type=submit]',f),was=btn.textContent;btn.disabled=true;btn.textContent='Sending…';
+  const btn=$('button[type=submit]',f),was=btn.textContent;btn.disabled=true;btn.textContent=T.sending;
   const d={name:v('name'),phone:v('phone'),service:v('service'),place:v('place'),website:v('website'),ms:Date.now()-f.dataset.t,page:location.pathname,first:get('first'),ref:get('ref')};
+  for(const k of['type','date','slot','mode','plan'])if(v(k))d[k]=v(k);if(HI)d.lang='hi';
   for(const k of['utm_source','utm_medium','utm_campaign','utm_term','utm_content','gclid','gbraid','wbraid','fbclid'])if(get(k))d[k]=get(k);
-  const text=`Hello Nirogya, I am ${d.name}. I need ${d.service||'help with care'}${d.place?' in '+d.place:''}. My number is ${d.phone}.`;
+  const text=T.waText({...d,extra:f.dataset.wa||''});
   let ok=false;try{const r=await fetch('/api/lead',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(d),keepalive:true});ok=r.ok}catch{}
-  if(ok)track('lead_form_submit',{service:d.service,place:d.place});
+  if(ok)track(d.type==='booking'?'booking_submit':d.type==='estimate'?'price_lead':'lead_form_submit',{service:d.service,place:d.place,form:d.type||'call'});
   const o=document.createElement('div');o.className='ok';o.tabIndex=-1;
   const h=document.createElement('h2'),p=document.createElement('p');
-  h.textContent=ok?`Thank you, ${d.name.split(' ')[0]}`:'One more tap needed';
-  p.textContent=ok?'Your request has reached us. We will call you on '+d.phone+'. If it is urgent, call us now.':'We could not send the form just now. Your details are ready on WhatsApp. Tap below to send them, or call us.';
+  h.textContent=ok?T.thanks(d.name.split(' ')[0]):T.more;
+  p.textContent=ok?(f.dataset.ok||T.okTxt(d.phone)):T.failTxt;
   o.append(h,p);
   const a=document.createElement('a'),b=document.createElement('a');a.className='b';b.className='b k';
-  if(ok){a.href='tel:'+C.tel;a.textContent='Call '+C.show;b.href=wa(text);b.textContent='Send a message on WhatsApp'}else{a.href=wa(text);a.textContent='Send on WhatsApp';b.href='tel:'+C.tel;b.textContent='Call '+C.show}
-  o.append(a,b);const fmc=f.closest('.fm');f.replaceWith(o);fmc&&$$(':scope>h2,:scope>p',fmc).forEach(x=>x.remove());o.focus({preventScroll:true});o.scrollIntoView({block:'center',behavior:calm?'auto':'smooth'});btn.textContent=was;
+  if(ok){a.href='tel:'+C.tel;a.textContent=T.call(C.show);b.href=wa(text);b.textContent=T.waMsg}else{a.href=wa(text);a.textContent=T.waSend;b.href='tel:'+C.tel;b.textContent=T.call(C.show)}
+  o.append(a,b);const fmc=f.closest('.fm');f.replaceWith(o);fmc&&$$(':scope>h2,:scope>p,:scope>.bk',fmc).forEach(x=>x.remove());f.dispatchEvent(new CustomEvent('sent'));o.focus({preventScroll:true});o.scrollIntoView({block:'center',behavior:calm?'auto':'smooth'});btn.textContent=was;
 }
 const wire=f=>{fill(f);f.noValidate=true;f.addEventListener('submit',e=>{e.preventDefault();send(f)});$$('input',f).forEach(i=>i.addEventListener('input',()=>i.getAttribute('aria-invalid')==='true'&&err(i,'')))};
 const idle=window.requestIdleCallback||(f=>setTimeout(f,60));
 const forms=$$('form.lf');idle(()=>forms.forEach(wire));
 
 /* callback window: opens on the same page */
-let dlg;const tpl=forms[0]&&forms[0].closest('.fm').cloneNode(true);
+let dlg;const tf=forms.find(f=>!f.closest('.est,.bkg'));const tpl=tf&&tf.closest('.fm').cloneNode(true);
 function openForm(pre={}){
   if(!tpl)return location.href='/contact-us/';
-  dlg?.remove();dlg=document.createElement('dialog');dlg.className='dl';dlg.setAttribute('aria-label','Request a callback');
+  dlg?.remove();dlg=document.createElement('dialog');dlg.className='dl';dlg.setAttribute('aria-label',T.cb);
   const c=tpl.cloneNode(true);c.style.position='relative';c.removeAttribute('id');
-  const x=document.createElement('button');x.className='cx';x.type='button';x.setAttribute('aria-label','Close');x.textContent='×';x.onclick=()=>dlg.close();c.prepend(x);dlg.append(c);body.append(dlg);
+  const x=document.createElement('button');x.className='cx';x.type='button';x.setAttribute('aria-label',T.close);x.textContent='×';x.onclick=()=>dlg.close();c.prepend(x);dlg.append(c);body.append(dlg);
   const f=$('form',c);wire(f);if(pre.service)$('[name=service]',f).value=pre.service;if(pre.place)$('[name=place]',f).value=pre.place;
   dlg.addEventListener('click',e=>e.target===dlg&&dlg.close());dlg.showModal();$('[name=name]',f).focus();track('callback_open');
 }
 document.addEventListener('click',e=>{
   const a=e.target.closest('a,[data-cb]');if(!a)return;
-  if(a.hasAttribute('data-cb')){e.preventDefault();$('#menu')?.matches(':popover-open')&&$('#menu').hidePopover();return openForm({service:a.dataset.cb||here.service})}
+  if(a.hasAttribute('data-cb')){e.preventDefault();$('#menu')?.matches(':popover-open')&&$('#menu').hidePopover();return openForm({service:a.dataset.cb||here.service,place:a.dataset.pl})}
   const h=a.getAttribute('href')||'';
   if(h.startsWith('tel:'))track('call_click');else if(h.includes('wa.me'))track('whatsapp_click');
 });
@@ -69,107 +93,140 @@ document.addEventListener('click',e=>{
 /* hide the bottom bar while a form is on screen */
 const bar=$('.bar');if(bar&&forms.length&&'IntersectionObserver'in window){const on=new Set;const io=new IntersectionObserver(x=>{x.forEach(i=>i.isIntersecting?on.add(i.target):on.delete(i.target));bar.classList.toggle('off',on.size>0)},{threshold:.45});forms.forEach(f=>io.observe(f))}
 
-/* ---------- city map ---------- */
-const mp=$('.mp[data-live]');
-if(mp){
-  const svg=$('svg',mp),rt=$('.rt',svg),dot=$('.dt',svg),cap=$('.cap',mp),links=$$('a[data-x]',svg);
-  const road=(x,y)=>{const m=Math.round(y+(0>y?66:-66)),r=14,s=Math.sign(x)||1,u=Math.sign(m)||1;if(Math.abs(x)<30)return`M0 0V${m}`;if(Math.abs(m)<20)return`M0 0H${x}`;return`M0 0V${m-u*r}Q0 ${m} ${s*r} ${m}H${x}`};
-  let t,run=0;
-  const pick=(a,user)=>{links.forEach(l=>l.classList.toggle('on',l===a));const x=+a.dataset.x,y=+a.dataset.y;rt.setAttribute('d',road(x,y));
-    const L=rt.getTotalLength(),id=++run;
-    cap.innerHTML='';const b=document.createElement('b'),s=document.createElement('span'),k=document.createElement('a');b.textContent=a.dataset.n;s.textContent=a.dataset.d;k.href=a.getAttribute('href');k.className='tl';k.textContent='See care in '+a.dataset.n;cap.append(b,s,k);
-    if(calm||!L){rt.style.strokeDasharray='';return}
-    const t0=performance.now(),D=Math.min(1500,500+L*1.2);rt.style.strokeDasharray=L;
-    (function f(n){if(id!==run)return;const p=Math.min(1,(n-t0)/D),e=1-Math.pow(1-p,3);rt.style.strokeDashoffset=L*(1-e);const q=rt.getPointAtLength(L*e);dot.setAttribute('transform',`translate(${q.x} ${q.y})`);p<1&&requestAnimationFrame(f)})(t0);
-    if(user){clearInterval(t);t=0;$$('[name=place]').forEach(s=>{if([...s.options].some(o=>o.value===a.dataset.n))s.value=a.dataset.n})}};
-  const form=mp.dataset.live==='form';
-  links.forEach(a=>a.addEventListener('click',e=>{if(form&&!a.classList.contains('me')){if(!(a.classList.contains('on')&&!t)){e.preventDefault();pick(a,1)}}}));
-  const show=['sector-22','sector-35','manimajra','sector-8','sector-49','sector-15','dhanas','sector-27','sector-38','industrial-area-phase-1'].map(s=>links.find(l=>l.getAttribute('href').includes('/'+s+'/'))).filter(Boolean);
-  let i=0;const step=()=>pick(show[i++%show.length]);step();
-  if(!calm){const io=new IntersectionObserver(([e])=>{clearInterval(t);if(e.isIntersecting&&t!==0)t=setInterval(step,3400)});t=1;io.observe(svg)}
-  document.addEventListener('change',e=>{if(e.target.name==='place'){const a=links.find(l=>l.dataset.n===e.target.value);a&&pick(a,1)}});
-  /* phones: sector blocks are smaller than a finger, so the first tap zooms in and the next tap picks */
-  const B=svg.getAttribute('viewBox').split(' ').map(Number),tip=$('.osm',mp),tiny=()=>matchMedia('(pointer:coarse)').matches&&svg.getBoundingClientRect().width<700;
-  let vb=B.slice(),zid=0,zoomed=0;
-  const zb=document.createElement('button');zb.type='button';zb.className='zb';zb.textContent='Whole map';zb.hidden=true;mp.append(zb);
-  const go=to=>{const from=vb.slice(),id=++zid,t0=performance.now();const f=n=>{if(id!==zid)return;const p=calm?1:Math.min(1,(n-t0)/420),e=1-Math.pow(1-p,3);vb=from.map((v,k)=>v+(to[k]-v)*e);svg.setAttribute('viewBox',vb.map(v=>v.toFixed(1)).join(' '));p<1&&requestAnimationFrame(f)};requestAnimationFrame(f)};
-  const zoomAt=(x,y)=>{const w=B[2]/2.4,h=B[3]/2.4,cl=(v,a,b)=>Math.min(Math.max(v,a),b);go([cl(x-w/2,B[0],B[0]+B[2]-w),cl(y-h/2,B[1],B[1]+B[3]-h),w,h]);zoomed=1;zb.hidden=false;mp.classList.add('zm');clearInterval(t);t=0};
-  zb.addEventListener('click',()=>{go(B);zoomed=0;zb.hidden=true;mp.classList.remove('zm')});
-  svg.addEventListener('click',e=>{if(!tiny()||(zoomed&&e.target.closest('a')))return;e.preventDefault();e.stopPropagation();const q=new DOMPoint(e.clientX,e.clientY).matrixTransform(svg.getScreenCTM().inverse());zoomAt(q.x,q.y)},true);
-  if(tiny()&&tip)tip.textContent='Tap the map to zoom in, then tap your sector. Dots are villages and colonies. The red mark is our clinic.';
+/* ---------- hand-drawn city map: search, drag, pinch, tap ---------- */
+const mx=$('.mx');
+if(mx){
+  const pane=$('.mxp',mx),mm=$('.mxm',mx),card=$('.mxc',mx),inp=$('#mxq'),list=$('#mxl');
+  let svg,VB,W=1,H=1,k=1,x=0,y=0,places=[],run=0,draw=0,loading,rt,rt2,tok,hlw,act=-1,hits=[];
+  const ease=t=>t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2;
+  const load=()=>loading||(loading=fetch(pane.dataset.src).then(r=>r.text()).then(t=>{mm.innerHTML=t;svg=$('svg',mm);VB=svg.viewBox.baseVal;setup()}));
+  if('IntersectionObserver'in window){const io=new IntersectionObserver(e=>{if(e[0].isIntersecting){load();io.disconnect()}},{rootMargin:'700px'});io.observe(pane)}else load();
+  inp.addEventListener('focus',load,{once:true});
+  const size=()=>{const r=pane.getBoundingClientRect();W=r.width||1;H=r.height||1};
+  const apply=()=>{x=Math.min(0,Math.max(W-W*k,x));y=Math.min(0,Math.max(H-H*k,y));mm.style.transform=`translate3d(${x}px,${y}px,0) scale(${k})`;pane.classList.toggle('zm',k>1.02)};
+  const sx=v=>(v-VB.x)/VB.width*W,sy=v=>(v-VB.y)/VB.height*H;
+  const to=(k2,x2,y2,d=700)=>{const k0=k,x0=x,y0=y,id=++run,t0=performance.now();if(calm)d=0;
+    (function f(n){if(id!==run)return;const p=d?Math.min(1,(n-t0)/d):1,e=ease(p);k=k0+(k2-k0)*e;x=x0+(x2-x0)*e;y=y0+(y2-y0)*e;apply();p<1&&requestAnimationFrame(f)})(t0)};
+  const zoomAt=(f,cx,cy,d=260)=>{const k2=Math.max(1,Math.min(5,k*f)),x2=cx-(cx-x)*k2/k,y2=cy-(cy-y)*k2/k;if(!d){k=k2;x=x2;y=y2;apply()}else to(k2,x2,y2,d)};
+  const road=(px,py)=>{const m=Math.round(py+(0>py?66:-66)),r=14,s=Math.sign(px)||1,u=Math.sign(m)||1;if(Math.abs(px)<30)return`M0 0V${m}`;if(Math.abs(m)<20)return`M0 0H${px}`;return`M0 0V${m-u*r}Q0 ${m} ${s*r} ${m}H${px}`};
+  function setup(){size();rt=$('.rt',svg);rt2=$('.rt2',svg);tok=$('.tok',svg);hlw=$('.hlw',svg);$('.hl',svg)?.setAttribute('pathLength','1');
+    places=$$('a[data-n]',svg).map(a=>{a.setAttribute('tabindex','-1');return{a,n:a.dataset.n,x:+a.dataset.x,y:+a.dataset.y,k:a.dataset.k,h:a.getAttribute('href'),t:!!$('text',a),s:(a.dataset.n+'|'+a.dataset.a).toLowerCase()}});
+    apply();'ResizeObserver'in window&&new ResizeObserver(()=>{size();apply()}).observe(pane);
+    if(inp.value.trim())suggest()}
+  function pick(p,user){if(!p)return;if(user&&inp)inp.value=p.n;places.forEach(q=>q.a.classList.toggle('on',q===p));
+    hlw.setAttribute('transform',`translate(${p.x} ${p.y}) scale(${p.t?1:.6})`);hlw.setAttribute('opacity','1');hlw.classList.remove('go');void hlw.getBBox();hlw.classList.add('go');
+    const d=road(p.x,p.y);rt.setAttribute('d',d);rt2.setAttribute('d',d);rt2.classList.remove('in');const L=rt.getTotalLength(),id=++draw,t0=performance.now(),D=calm?0:Math.min(1700,600+L*1.3);rt.style.strokeDasharray=L;
+    (function f(n){if(id!==draw)return;const q=D?Math.min(1,(n-t0)/D):1,e=ease(q),pt=rt.getPointAtLength(L*e);rt.style.strokeDashoffset=L*(1-e);tok.setAttribute('transform',`translate(${pt.x.toFixed(1)} ${pt.y.toFixed(1)})`);q<1?requestAnimationFrame(f):rt2.classList.add('in')})(t0);
+    card.innerHTML='<p class="hand"></p><h3></h3><p></p><div class="mxa"><button class="b" type="button" data-cb=""></button><a class="tl"></a></div>';$('.hand',card).textContent=T.area;
+    const pn=T.place(p.n),ps=pn.replace(/ \(.*\)$/,'');$('h3',card).textContent=pn;$('p:not(.hand)',card).textContent=(p.n==='Sector 44'?T.here:T.far(p.k))+T.reach;
+    const b=$('button',card);b.dataset.pl=p.n;b.textContent=T.askIn(ps);const a=$('a',card);a.href=p.h;a.textContent=T.seeAll(ps);
+    if(user){$$('[name=place]').forEach(s=>{if([...s.options].some(o=>o.value===p.n))s.value=p.n});track('map_pick',{place:p.n});
+      const cx=(sx(0)+sx(p.x))/2,cy=(sy(0)+sy(p.y))/2,bw=Math.abs(sx(p.x)-sx(0))+W*.3,bh=Math.abs(sy(p.y)-sy(0))+H*.3,fit=Math.min(W/bw,H/bh),want=W<560?2.1:W<800?1.6:1.3;
+      const k2=Math.max(1,Math.min(fit,Math.max(k,want),4));to(k2,W/2-cx*k2,H/2-cy*k2)}}
+  /* pointers */
+  const pts=new Map();let moved=0,t0=0,vx=0,vy=0,lt=0;
+  pane.addEventListener('pointerdown',e=>{if(e.target.closest('.mxz')||!svg)return;pts.set(e.pointerId,{x:e.clientX,y:e.clientY});run++;if(pts.size===1){moved=0;t0=performance.now();vx=vy=0;lt=t0}if(pts.size>1||k>1.02)try{pane.setPointerCapture(e.pointerId)}catch{}});
+  pane.addEventListener('pointermove',e=>{const p=pts.get(e.pointerId);if(!p)return;const r=pane.getBoundingClientRect();
+    if(pts.size===2){const [a,b]=[...pts.values()],d0=Math.hypot(a.x-b.x,a.y-b.y);p.x=e.clientX;p.y=e.clientY;const [c,f]=[...pts.values()],d1=Math.hypot(c.x-f.x,c.y-f.y);if(d0>0)zoomAt(d1/d0,(c.x+f.x)/2-r.left,(c.y+f.y)/2-r.top,0);moved=99;return}
+    const dx=e.clientX-p.x,dy=e.clientY-p.y;p.x=e.clientX;p.y=e.clientY;moved+=Math.abs(dx)+Math.abs(dy);
+    if(k>1.02){x+=dx;y+=dy;apply();const n=performance.now(),dt=Math.max(8,n-lt);vx=dx/dt*16;vy=dy/dt*16;lt=n}});
+  const end=e=>{if(!pts.delete(e.pointerId))return;
+    if(e.type==='pointerup'&&!pts.size&&moved<10&&performance.now()-t0<600){const r=pane.getBoundingClientRect(),px=e.clientX-r.left,py=e.clientY-r.top;let best,bd=1e9;for(const q of places){const d=Math.hypot(sx(q.x)*k+x-px,sy(q.y)*k+y-py);if(d<bd){bd=d;best=q}}if(best&&bd<Math.max(30,80*k*W/VB.width))pick(best,1)}
+    else if(!pts.size&&k>1.02&&Math.abs(vx)+Math.abs(vy)>1&&!calm&&performance.now()-lt<80){const id=++run;(function f(){if(id!==run)return;x+=vx;y+=vy;vx*=.93;vy*=.93;apply();Math.abs(vx)+Math.abs(vy)>.25&&requestAnimationFrame(f)})()}};
+  pane.addEventListener('pointerup',end);pane.addEventListener('pointercancel',end);
+  pane.addEventListener('click',e=>{if(e.target.closest('a'))e.preventDefault()});
+  pane.addEventListener('wheel',e=>{if(!e.ctrlKey||!svg)return;e.preventDefault();const r=pane.getBoundingClientRect();zoomAt(Math.exp(-e.deltaY*.012),e.clientX-r.left,e.clientY-r.top,0)},{passive:false});
+  pane.addEventListener('dblclick',e=>{const r=pane.getBoundingClientRect();zoomAt(1.8,e.clientX-r.left,e.clientY-r.top)});
+  pane.addEventListener('keydown',e=>{const m={ArrowLeft:[40,0],ArrowRight:[-40,0],ArrowUp:[0,40],ArrowDown:[0,-40]}[e.key];if(m&&k>1.02){e.preventDefault();x+=m[0];y+=m[1];apply()}else if(e.key==='+'||e.key==='=')zoomAt(1.5,W/2,H/2);else if(e.key==='-')zoomAt(1/1.5,W/2,H/2)});
+  $$('.mxz button',mx).forEach(b=>b.addEventListener('click',()=>{load().then(()=>{const z=+b.dataset.z;z?zoomAt(z,W/2,H/2,320):to(1,0,0,600)})}));
+  /* search */
+  const norm=v=>v.trim().toLowerCase().replace(/\s+/g,' ').replace(/^(sector|sec|s)\s*(?=\d)/,'sector ').replace(/^(\d+[a-z]?)$/,'sector $1');
+  function suggest(){const q=norm(inp.value);act=-1;if(!q||!places.length){list.hidden=true;inp.setAttribute('aria-expanded','false');return}
+    hits=places.map(p=>{const n=p.n.toLowerCase();const sc=n===q?0:n.startsWith(q)?1:n.split(/[ (,]+/).some(w=>w.startsWith(q))?2:n.includes(q)?3:p.s.includes(q)?4:9;return[sc,p]}).filter(h=>h[0]<9).sort((a,b)=>a[0]-b[0]||a[1].n.length-b[1].n.length).slice(0,6).map(h=>h[1]);
+    list.innerHTML='';hits.forEach((p,i)=>{const li=document.createElement('li');li.id='mxo'+i;li.setAttribute('role','option');li.innerHTML='<span></span><small></small>';li.firstChild.textContent=p.n;li.lastChild.textContent=p.k;li.addEventListener('pointerdown',e=>{e.preventDefault();choose(p)});list.append(li)});
+    if(!hits.length){const li=document.createElement('li');li.className='no';li.textContent=T.notList;list.append(li)}
+    list.hidden=false;inp.setAttribute('aria-expanded','true')}
+  function choose(p){inp.value=p.n;list.hidden=true;inp.setAttribute('aria-expanded','false');pick(p,1);const r=pane.getBoundingClientRect();if(r.top<0||r.bottom>innerHeight)pane.scrollIntoView({block:'center',behavior:calm?'auto':'smooth'})}
+  inp.addEventListener('input',()=>load().then(suggest));
+  inp.addEventListener('keydown',e=>{const n=hits.length;if(e.key==='ArrowDown'||e.key==='ArrowUp'){if(!n)return;e.preventDefault();act=(act+(e.key==='ArrowDown'?1:-1)+n)%n;$$('li',list).forEach((l,i)=>l.setAttribute('aria-selected',i===act));inp.setAttribute('aria-activedescendant','mxo'+act)}
+    else if(e.key==='Enter'){e.preventDefault();load().then(()=>{if(!hits.length)suggest();hits.length&&choose(hits[Math.max(0,act)])})}else if(e.key==='Escape'){list.hidden=true}});
+  inp.addEventListener('blur',()=>setTimeout(()=>{list.hidden=true;inp.setAttribute('aria-expanded','false')},150));
+  document.addEventListener('change',e=>{if(e.target.name==='place'&&places.length){const p=places.find(q=>q.n===e.target.value);p&&pick(p,0)}});
 }
 
 /* ---------- who do you need ---------- */
 const fi=$('.fi');
-if(fi){const out=$('.an',fi),T=$('h3',out),X=$('p',out),A=$('a.tl',out),B=$('[data-cb]',out);
-  const R={c:['Caretaker','elderly-care','Elderly care'],a:['Attendant','patient-attendant','Patient attendant'],n:['Nurse','nursing-care','Nursing care'],p:['Physiotherapist','physiotherapy-at-home','Physiotherapy at home'],d:['Doctor visit','doctor-visit-at-home','Doctor visit at home'],l:['Live-in caregiver','live-in-24-hour-care','Live-in 24-hour care'],i:['Critical-care nurse','icu-critical-care','ICU care at home'],s:['Stair-lifting team','staircase-mobility-assistance','Staircase mobility help']};
+if(fi){const out=$('.an',fi),Tt=$('h3',out),X=$('p',out),A=$('a.tl',out),B=$('[data-cb]',out);
+  const R={c:['Caretaker','elderly-care','Elderly care','केयरटेकर','बुज़ुर्गों की देखभाल'],a:['Attendant','patient-attendant','Patient attendant','अटेंडेंट','मरीज़ के अटेंडेंट'],n:['Nurse','nursing-care','Nursing care','नर्स','नर्सिंग देखभाल'],p:['Physiotherapist','physiotherapy-at-home','Physiotherapy at home','फिजियोथेरेपिस्ट','घर पर फिजियोथेरेपी'],d:['Doctor visit','doctor-visit-at-home','Doctor visit at home','डॉक्टर विज़िट','घर पर डॉक्टर विज़िट'],l:['Live-in caregiver','live-in-24-hour-care','Live-in 24-hour care','साथ रहने वाला केयरगिवर','24 घंटे साथ रहकर देखभाल'],i:['Critical-care nurse','icu-critical-care','ICU care at home','क्रिटिकल-केयर नर्स','घर पर ICU देखभाल'],s:['Stair-lifting team','staircase-mobility-assistance','Staircase mobility help','सीढ़ी चढ़ाने वाली टीम','सीढ़ियों पर मदद']};
+  const F=HI?{t0:'जो लागू हो, टिक करें',x0:'हम सही व्यक्ति सुझाएँगे। एक से ज़्यादा टिक कर सकते हैं।',and:' और ',icu:'इसके लिए पहले इलाज करने वाले डॉक्टर की लिखित मंज़ूरी चाहिए। हमें कॉल करें, हम कमरा, मशीनें और नर्सिंग आपके साथ तय करेंगे।',ln:'साथ रहने वाला केयरगिवर दिन-रात रोज़ की देखभाल करता है। दवा-इलाज के काम के लिए नर्स आती है।',an:'रोज़ की देखभाल के लिए अटेंडेंट, और दवा-इलाज के काम के लिए नर्स की विज़िट। एक ही व्यक्ति से सब करवाने से यह अक्सर बेहतर रहता है।',many:'हम इनके समय ऐसे तय कर सकते हैं कि विज़िट आपस में न टकराएँ।',one:'अपना सेक्टर और समय बताइए, बाकी हम देख लेंगे।',read:n=>n+' के बारे में पढ़ें'}
+   :{t0:'Tick what applies',x0:'We will suggest the right person. You can tick more than one.',and:' and ',icu:'This needs your treating doctor’s written approval first. Call us, and we will go through the room, machines and nursing with you.',ln:'A live-in caregiver handles daily care day and night. A nurse visits for the medical tasks.',an:'An attendant for daily care, with nurse visits for medical tasks. This usually works better than one person doing everything.',many:'We can plan their timings together so visits do not clash.',one:'Tell us your sector and timings, and we will take it from there.',read:n=>'Read about '+n.replace(/^[A-Z](?![A-Z])/,m=>m.toLowerCase())};
   fi.addEventListener('change',()=>{const k=$$('input:checked',fi).map(i=>i.value);const has=x=>k.includes(x);let r=k.slice();
     if(has('i'))r=r.filter(x=>x!=='n');if(has('a')||has('l'))r=r.filter(x=>x!=='c');if(has('l'))r=r.filter(x=>x!=='a');r=[...new Set(r)];r.sort((a,b)=>'ilancpds'.indexOf(a)-'ilancpds'.indexOf(b));
-    if(!r.length){T.textContent='Tick what applies';X.textContent='We will suggest the right person. You can tick more than one.';A.hidden=true;return}
-    const n=r.map(x=>R[x][0]);T.textContent=n.length>1?n.slice(0,-1).join(', ')+' and '+n.at(-1).toLowerCase():n[0];
-    X.textContent=has('i')?'This needs your treating doctor’s written approval first. Call us, and we will go through the room, machines and nursing with you.':has('l')&&(has('n'))?'A live-in caregiver handles daily care day and night. A nurse visits for the medical tasks.':has('a')&&has('n')?'An attendant for daily care, with nurse visits for medical tasks. This usually works better than one person doing everything.':r.length>1?'We can plan their timings together so visits do not clash.':'Tell us your sector and timings, and we will take it from there.';
-    A.hidden=false;A.href=__LINKS__[R[r[0]][1]];A.textContent='Read about '+R[r[0]][2].replace(/^[A-Z](?![A-Z])/,m=>m.toLowerCase());B.dataset.cb=R[r[0]][2]});
+    if(!r.length){Tt.textContent=F.t0;X.textContent=F.x0;A.hidden=true;return}
+    const n=r.map(x=>R[x][HI?3:0]);Tt.textContent=n.length>1?n.slice(0,-1).join(', ')+F.and+(HI?n.at(-1):n.at(-1).toLowerCase()):n[0];
+    X.textContent=has('i')?F.icu:has('l')&&(has('n'))?F.ln:has('a')&&has('n')?F.an:r.length>1?F.many:F.one;
+    A.hidden=false;A.href=(HI?'/hi':'')+__LINKS__[R[r[0]][1]];A.textContent=F.read(R[r[0]][HI?4:2]);B.dataset.cb=R[r[0]][2]});
 }
 
-/* ---------- animated instruments ---------- */
-const TAU=Math.PI*2;
-function start(cv){
-  const g=cv.getContext('2d'),o=JSON.parse(cv.dataset.art);let W,H,run=0,raf;
-  const css=getComputedStyle(cv),ink=css.color,acc=css.getPropertyValue('--acc').trim()||'#F3BE22';
-  const size=()=>{const r=cv.getBoundingClientRect(),d=Math.min(devicePixelRatio||1,2);W=r.width;H=r.height;cv.width=W*d;cv.height=H*d;g.setTransform(d,0,0,d,0,0);g.lineCap=g.lineJoin='round'};
-  const ln=(pts,w=3,c=ink,a=1)=>{g.globalAlpha=a;g.strokeStyle=c;g.lineWidth=w;g.beginPath();pts.forEach((p,i)=>i?g.lineTo(p[0],p[1]):g.moveTo(p[0],p[1]));g.stroke();g.globalAlpha=1};
-  const dot=(x,y,r,c=acc,a=1)=>{g.globalAlpha=a;g.fillStyle=c;g.beginPath();g.arc(x,y,r,0,TAU);g.fill();g.globalAlpha=1};
-  const tx=(s,x,y,z,al='center',c=ink,a=1)=>{g.globalAlpha=a;g.fillStyle=c;g.font=`740 ${z}px Anek,AnekFb,sans-serif`;g.textAlign=al;g.fillText(s,x,y);g.globalAlpha=1};
-  const grid=()=>{g.globalAlpha=.13;g.strokeStyle=ink;g.lineWidth=1;g.beginPath();for(let x=.5;x<W;x+=22){g.moveTo(x,0);g.lineTo(x,H)}for(let y=.5;y<H;y+=22){g.moveTo(0,y);g.lineTo(W,y)}g.stroke();g.globalAlpha=1};
-  const G=(x,m,s,a)=>a*Math.exp(-((x-m)**2)/(2*s*s));
-  const ecg=p=>G(p,.2,.025,.14)+G(p,.36,.008,-.14)+G(p,.385,.011,1)+G(p,.415,.011,-.26)+G(p,.62,.045,.27);
-  const sweep=(fn,y,h,t,sp,w=3,c=ink,x0=0,x1=W)=>{const L=x1-x0,hd=(t*sp)%L,gap=34;for(const[a,b]of[[0,hd],[hd+gap,L]]){if(b-a<2)continue;const pt=[];for(let x=a;x<=b;x+=2){const tt=x<=hd?t-(hd-x)/sp:t-(hd+L-x)/sp;pt.push([x0+x,y-fn(tt)*h])}ln(pt,w,c)}dot(x0+hd,y-fn(t)*h,w*1.7,acc)};
-  const draw={
-    dial(t){const R=Math.min(W,H)/2-14,x=W/2,y=H/2,an=h=>h/24*TAU-Math.PI/2,h=(t*1.15+7)%24;
-      g.lineWidth=R*.16;g.globalAlpha=.16;g.strokeStyle=ink;g.lineCap='butt';g.beginPath();g.arc(x,y,R*.86,0,TAU);g.stroke();g.globalAlpha=1;
-      (o.arcs||[]).forEach(([a,b])=>{g.strokeStyle=acc;g.globalAlpha=h>=a&&h<=b?1:.82;g.lineWidth=R*(h>=a&&h<=b?.21:.16);g.beginPath();g.arc(x,y,R*.86,an(a),an(b));g.stroke()});g.globalAlpha=1;g.lineCap='round';
-      if(o.marks)for(let i=0;i<o.marks;i++){const m=i*24/o.marks,d=Math.abs(h-m)<.5,a=an(m);dot(x+Math.cos(a)*R*.86,y+Math.sin(a)*R*.86,R*(d?.095:.062))}
-      for(let i=0;i<24;i++){const a=an(i),k=i%6?.04:.09;ln([[x+Math.cos(a)*R*.7,y+Math.sin(a)*R*.7],[x+Math.cos(a)*R*(.7-k),y+Math.sin(a)*R*(.7-k)]],i%6?1.5:3)}
-      const a=an(h);ln([[x+Math.cos(a)*R*.46,y+Math.sin(a)*R*.46],[x+Math.cos(a)*R*1.0,y+Math.sin(a)*R*1.0]],4);
-      const m=Math.floor(h%1*6)*10,hh=Math.floor(h);tx(`${hh%12||12}:${String(m).padStart(2,0)}`,x,y+R*.08,R*.36);tx(hh<12?'am':'pm',x,y+R*.29,R*.17,'center',ink,.8)},
-    trace(t){grid();const k=o.k;
-      if(k==='ecg')sweep(s=>ecg((s*1.2)%1),H*.64,H*.42,t,W/4.2,3.4);
-      if(k==='monitor'){const X=W*.74,f=[[s=>ecg((s*1.25)%1),.3,.2,'HR','76',acc],[s=>{const p=(s*1.25+.75)%1;return Math.max(0,Math.sin(p*Math.PI)**3*.9+G(p,.68,.06,.22))},.59,.15,'SpO2','97',ink],[s=>Math.sin(s*1.7)*.5,.82,.13,'Resp','16',ink]];f.forEach(([fn,y,h,l,n,c])=>{sweep(fn,H*y,H*h,t,W/5,2.8,c,0,X);tx(l,X+16,H*y-H*.1,Math.min(15,H*.07),'left',c,.85);tx(n,X+16,H*y+H*.045,Math.min(40,H*.17),'left',c)})}
-      if(k==='eeg')for(let i=0;i<6;i++){const a=i*1.7;sweep(s=>(Math.sin(s*9+a)*.5+Math.sin(s*17.3+a*2)*.32+Math.sin(s*4.1+a)*.4+Math.sin(s*31+a)*.12)*(.6+.5*Math.sin(s*.8+a)),H*(.13+i*.15),H*.06,t,W/5.5,2,ink)}
-      if(k==='ncv'){const p=(t%2.6)/2.6;[[.34,.3],[.74,.46]].forEach(([y,l],i)=>{const f=x=>G(x,.1,.006,.7)-G(x,.115,.006,.5)+G(x,l+.05,.03,.85)-G(x,l+.14,.035,.5),n=Math.min(1,p*1.35),pt=[];for(let x=0;x<=n;x+=.004)pt.push([x*W,H*y-f(x)*H*.22]);ln(pt,3.2);dot(n*W,H*y-f(n)*H*.22,5);if(p>.5){const yy=H*(y+.14);ln([[W*.1,yy],[W*l,yy]],2.5,acc);ln([[W*.1,yy-6],[W*.1,yy+6]],2.5,acc);ln([[W*l,yy-6],[W*l,yy+6]],2.5,acc)}tx(i?'Elbow':'Wrist',W-12,H*(y-.12),15,'right',ink,.85)})}
-      if(k==='pft'){const X=W*.16,Y=H*.6,w=W*.72,h=H*.48,p=Math.min(1,(t%5)/3.4),pt=[];ln([[X,H*.06],[X,H*.94]],2,ink,.6);ln([[X,Y],[X+w+18,Y]],2,ink,.6);const at=u=>{if(u<.5){const v=u*2;return[X+v*w,Y-h*(v<.12?Math.sin(v/.12*Math.PI/2):Math.pow(1-(v-.12)/.88,1.15))]}const v=(u-.5)*2;return[X+w*(1-v),Y+Math.sin(v*Math.PI)*h*.62]};for(let u=0;u<=p;u+=.006)pt.push(at(u));ln(pt,4);const e=at(p);dot(e[0],e[1],7);tx('Out',X+w*.42,Y-h*.78,16,'left',ink,.85);tx('In',X+w*.5,Y+h*.45,16,'center',ink,.85)}
-      if(k==='sleep'){const s=[0,0,1,2,3,3,2,1,4,1,2,3,3,2,4,4,1,2,2,1,4,4,4,1,2,1,4,4,4,0],nm=['Awake','Light','Light','Deep','REM'],yy=[.14,.46,.6,.84,.3],X=64,w=W-X-14,p=Math.min(1,(t%9)/7);[['Awake',.14],['REM',.3],['Light',.53],['Deep',.84]].forEach(([n,y])=>{tx(n,8,H*y+5,14,'left',ink,.85);ln([[X,H*y],[W-14,H*y]],1,ink,.18)});const pt=[],n=s.length,q=p*n;for(let i=0;i<q;i++){const y=H*yy[s[i]];pt.push([X+i/n*w,y],[X+Math.min(i+1,q)/n*w,y])}ln(pt,4);const e=pt.at(-1);e&&dot(e[0],e[1],6)}},
-    joint(t){const s=.5-.5*Math.cos(t*.9),sh=o.k==='shoulder',u=Math.min(W,H*1.25),L=u*.34,limb=(a,b,w,c)=>ln([a,b],w,c);let J,A,B,deg;
-      if(sh){J=[W*.46,H*.4];deg=Math.round(18+s*147);const a=Math.PI/2-deg*Math.PI/180;limb([J[0]-u*.07,J[1]+u*.03],[J[0]-u*.07,H*.95],u*.13,ink);dot(J[0]-u*.07,J[1]-u*.16,u*.075,ink);B=[J[0]+Math.cos(a)*L*1.15,J[1]+Math.sin(a)*L*1.15];arc(J,L*.75,Math.PI/2,a,true);limb(J,B,u*.065,acc);dot(B[0],B[1],u*.04,acc)}
-      else{J=[W*.5,H*.34];deg=Math.round(8+s*112);const a=deg*Math.PI/180;A=[J[0]-L*1.05,J[1]];B=[J[0]+Math.cos(a)*L*1.1,J[1]+Math.sin(a)*L*1.1];arc(J,L*.68,0,a,false);limb(A,J,u*.1,ink);ln([J,[J[0]+L*1.1,J[1]]],2,ink,.35);limb(J,B,u*.078,acc);const f=a+Math.PI/2*-1;limb(B,[B[0]+Math.cos(f)*u*.07,B[1]+Math.sin(f)*u*.07],u*.05,acc)}
-      dot(J[0],J[1],u*.042,ink);dot(J[0],J[1],u*.018,acc);tx(deg+'°',sh?W*.8:W*.2,H*.9,Math.min(64,H*.24),'center');
-      function arc(c,r,a0,a1,cc){g.strokeStyle=ink;g.lineWidth=2.5;g.globalAlpha=.8;g.beginPath();g.arc(c[0],c[1],r,a0,a1,cc);g.stroke();g.globalAlpha=1;for(let d=0;d<=150;d+=15){const a=cc?Math.PI/2-d*Math.PI/180:d*Math.PI/180;if(!cc&&d>135)break;ln([[c[0]+Math.cos(a)*r,c[1]+Math.sin(a)*r],[c[0]+Math.cos(a)*(r+(d%45?6:12)),c[1]+Math.sin(a)*(r+(d%45?6:12))]],2,ink,.55)}}},
-    gait(t){const v=o.speed||1,u=H*.82,ph=t*2.6*v,run=v>1.4,x=W*.5,gy=H*.9,hip=[x,gy-u*.47+Math.abs(Math.sin(ph))*u*(run?.035:.014)],lean=run?.2:.05,th=u*.23,sn=u*.23;
-      const off=(t*v*W*.22)%(W*.18);for(let i=-1;i<8;i++){const X=i*W*.18-off;ln([[X,gy+6],[X+W*.08,gy+6]],4,ink,.4);ln([[X+W*.08,gy+12],[X+W*.18,gy+12]],2,acc)}
-      const neck=[hip[0]+Math.sin(lean)*u*.3,hip[1]-Math.cos(lean)*u*.3];
-      const leg=(p,c,w)=>{const a=Math.sin(p)*(run?.72:.44)+(run?.12:0),k=Math.max(0,Math.sin(p+Math.PI*.5+.35))*(run?1.5:.95)+.08,K=[hip[0]+Math.sin(a)*th,hip[1]+Math.cos(a)*th],F=[K[0]+Math.sin(a-k)*sn,K[1]+Math.cos(a-k)*sn];ln([hip,K,F,[F[0]+u*.055,F[1]+u*.004]],w,c);dot(K[0],K[1],w*.36,c===ink?acc:ink)};
-      const arm=(p,c,w)=>{const a=Math.sin(p)*(run?.8:.42),e=run?1.5:.35,E=[neck[0]+Math.sin(a)*u*.15,neck[1]+u*.03+Math.cos(a)*u*.15];ln([[neck[0],neck[1]+u*.03],E,[E[0]+Math.sin(a+e)*u*.14,E[1]+Math.cos(a+e)*u*.14]],w,c)};
-      arm(ph,acc,u*.034);leg(ph+Math.PI,acc,u*.052);ln([hip,neck],u*.075);dot(neck[0]+Math.sin(lean)*u*.09,neck[1]-u*.095,u*.062,ink);leg(ph,ink,u*.052);arm(ph+Math.PI,ink,u*.034)},
-    stairs(t){const n=6,w=W*.76/n,h=H*.6/n,x0=W*.1,y0=H*.92,p=(t*.55)%n,i=Math.floor(p),f=p-i,e=f<.5?2*f*f:1-2*(1-f)**2,pt=[[0,y0],[x0,y0]];for(let k=0;k<n;k++)pt.push([x0+k*w,y0-(k+1)*h],[x0+(k+1)*w,y0-(k+1)*h]);pt.push([W,y0-n*h]);ln(pt,5);const at=q=>{q=Math.max(0,Math.min(n-.01,q));const a=Math.floor(q),b=q-a;return[x0+(q+.35)*w,y0-(a+Math.min(1,b*1.6)+ (a<n?0:0))*h-h*.6]};
-      const q=i+e,c=at(q+.6),a=at(q+1.9),b=at(q-.7),z=H*.12;const P=(m,c2)=>{ln([[m[0],m[1]],[m[0],m[1]-z*1.5]],z*.42,c2);dot(m[0],m[1]-z*2.15,z*.34,c2)};P(b,ink);P(a,ink);ln([[c[0]-z*.7,c[1]-z*2],[c[0]-z*.6,c[1]-z*.6],[c[0]+z*.7,c[1]-z*.6],[c[0]+z*.8,c[1]+z*.3]],6,acc);dot(c[0]-z*.2,c[1]-z*2.2,z*.34,acc);ln([[c[0]-z*.25,c[1]-z*1.7],[c[0]-z*.1,c[1]-z*.85]],z*.4,acc);ln([[b[0],b[1]-z*1.1],[c[0]-z*.65,c[1]-z*1.3]],3);ln([[a[0],a[1]-z*1.1],[c[0]+z*.7,c[1]-z*.6]],3)},
-    wave(t){const x=W/2,y=H/2,R=Math.min(W,H)*.47,k=o.k;
-      if(k==='fork'||k==='field'){const f=k==='fork'?9:3.4;for(let i=-2;i<=2;i++){const pt=[];for(let a=0;a<=W;a+=3)pt.push([a,y+i*H*.13+Math.sin(a/W*TAU*f/2-t*(k==='fork'?5:1.6)+i*.5)*H*(k==='fork'?.05:.085)*(.5+.5*Math.sin(a/W*Math.PI))]);ln(pt,i?2:4.5,i?ink:acc,i?.55:1)}return}
-      if(k==='seven'||k==='spine'){const n=k==='seven'?7:9;for(let i=0;i<n;i++){const Y=H*(.08+.84*i/(n-1)),X=x+(k==='spine'?Math.sin(i/n*TAU)*W*.05:0),p=.5+.5*Math.sin(t*1.5-i*.7);for(let r=1;r<4;r++){g.globalAlpha=.6*(1-r/4)*p;g.strokeStyle=ink;g.lineWidth=2;g.beginPath();g.ellipse(X,Y,(14+r*20*(.6+p))*W/420,(5+r*5)*H/300,0,0,TAU);g.stroke()}g.globalAlpha=1;dot(X,Y,5+p*5)}return}
-      if(k==='spiral'){g.strokeStyle=ink;g.lineWidth=3;g.beginPath();for(let a=0;a<TAU*5;a+=.06){const r=R*a/(TAU*5),b=a-t*.8;g.lineTo(x+Math.cos(b)*r,y+Math.sin(b)*r)}g.stroke();dot(x,y,7+2*Math.sin(t*2));return}
-      if(k==='calm'){const b=.5-.5*Math.cos(t*TAU/10);for(let i=6;i>0;i--){g.globalAlpha=.12+.1*(6-i);g.strokeStyle=ink;g.lineWidth=2.5;g.beginPath();g.arc(x,y,R*(.16+.84*i/6*(.45+.55*b)),0,TAU);g.stroke()}g.globalAlpha=1;dot(x,y,R*(.1+.12*b));tx(Math.sin(t*TAU/10)>0?'Breathe in':'Breathe out',x,H-6,17);return}
-      for(let i=0;i<7;i++){const p=((t*.22+i/7)%1),r=R*p;g.globalAlpha=(1-p)*.9;g.strokeStyle=i%2?ink:acc;g.lineWidth=3.5*(1-p)+.8;g.beginPath();for(let a=0;a<=TAU+.05;a+=.05){const q=r+Math.sin(a*8+t*3)*7*(1-p);g.lineTo(x+Math.cos(a)*q,y+Math.sin(a)*q)}g.stroke()}g.globalAlpha=1;dot(x,y,9)}
-  }[o.t];
-  if(!draw)return;size();
-  const loop=n=>{if(!run)return;g.clearRect(0,0,W,H);draw(n/1000);raf=requestAnimationFrame(loop)};
-  const still=()=>{g.clearRect(0,0,W,H);draw(2.2)};
-  if(calm){still();return}
-  new IntersectionObserver(([e])=>{if(e.isIntersecting&&!run){run=1;raf=requestAnimationFrame(loop)}else if(!e.isIntersecting){run=0;cancelAnimationFrame(raf)}}).observe(cv);
-  new ResizeObserver(()=>{const r=cv.getBoundingClientRect();if(Math.abs(r.width-W)>1||Math.abs(r.height-H)>1)size()}).observe(cv);
-  document.addEventListener('visibilitychange',()=>{if(document.hidden)cancelAnimationFrame(raf);else if(run)raf=requestAnimationFrame(loop)});
-}
-const cvs=$$('canvas[data-art]');if(cvs.length)idle(()=>cvs.forEach(start));
+/* ---------- what will it cost ---------- */
+const inr=n=>'₹'+Math.round(n).toLocaleString('en-IN');
+idle(()=>$$('.est').forEach(E=>{const D=JSON.parse(E.dataset.est),f=$('form',E),out=$('.eo',E),plan=$('[name=plan]',f),svc=$('[name=service]',f);let used;
+  const val=n=>$(`input[name="${n}"]:checked`,E)?.value;
+  const pre=new URLSearchParams(location.search).get('s')||E.dataset.pre;if(pre&&D.pre[pre]){const [w,t]=D.pre[pre].split(':');const i=$(`input[name="e_who"][value="${w}"]`,E);if(i)i.checked=true;if(t){const j=$(`input[name="e_test"][value="${t}"]`,E);if(j)j.checked=true}}
+  function calc(){const it=D.items.find(x=>x.id===val('e_who'))||D.items[0];
+    $$('[data-for]',E).forEach(g=>g.hidden=g.dataset.for!==it.kind);
+    let r,n=1,txt=HI?it.hi:it.en,unit='';
+    if(it.kind==='shift'){const h=val('e_hrs')||'d',d=+(val('e_days')||30);r=h==='f'?it.r.h24:it.r.h12;n=d;txt+=', '+D.hrs[h][HI?1:0]+', '+D.days[d][HI?1:0];unit=D.perDay[HI?1:0]}
+    else if(it.kind==='visit'){n=+(val('e_vis')||1);r=it.r.visit;txt+=', '+(HI?`${n} विज़िट`:n===1?'1 visit':`${n} visits`);unit=D.perVisit[HI?1:0]}
+    else{const t=D.tests.find(x=>x.id===(val('e_test')||D.tests[0].id));r=t.r;txt=(HI?'घर पर जाँच: ':'Test at home: ')+t.name;svc.value=t.svc}
+    if(it.kind!=='test')svc.value=it.svc;
+    const lo=r&&r[0],hi=r&&r[1];$('.ep',out).textContent=txt;
+    if(lo){const a=inr(lo*n),b=hi&&hi!==lo?inr(hi*n):'';$('.ev',out).textContent=(HI?'लगभग ':'About ')+a+(b?' – '+b:'');
+      $('.en',out).textContent=(n>1?inr(lo)+(hi&&hi!==lo?' – '+inr(hi):'')+' '+unit+'. ':'')+D.note[HI?1:0];plan.value=txt+' | shown '+a+(b?'–'+b:'')}
+    else{$('.ev',out).textContent=D.onCall[HI?1:0];$('.en',out).textContent=D.noPrice[HI?1:0];plan.value=txt}
+    f.dataset.wa=(HI?'प्लान: ':'Plan: ')+txt+'.'}
+  E.addEventListener('change',e=>{if(e.target.closest('form'))return;calc();if(!used){used=1;track('price_calc',{service:svc.value})}});calc();
+}));
 
-/* ---------- Google Tag Manager: loads after the page is usable ---------- */
-if(C.gtm){let done;const go=()=>{if(done)return;done=1;dl.push({'gtm.start':Date.now(),event:'gtm.js'});const s=document.createElement('script');s.async=1;s.src='https://www.googletagmanager.com/gtm.js?id='+C.gtm;document.head.append(s)};
+/* ---------- book a slot ---------- */
+$$('.bkg').forEach(B=>{const D=JSON.parse(B.dataset.bk),f=$('form',B),days=$('.bdy',B),sel=$('[name=service]',f),di=$('[name=date]',f),si=$('[name=slot]',f),mi=$('[name=mode]',f);
+  const ist=new Date(Date.now()+(330+new Date().getTimezoneOffset())*6e4),hr=ist.getHours()+ist.getMinutes()/60;
+  const fmt=(d,o)=>d.toLocaleDateString(HI?'hi-IN':'en-IN',o),iso=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+  for(let i=0,n=0;n<D.ahead&&i<D.ahead+14;i++){const d=new Date(ist.getFullYear(),ist.getMonth(),ist.getDate()+i);if(D.closed.includes(d.getDay()))continue;
+    if(i===0&&!D.slots.some(s=>s.from>hr+1))continue;n++;
+    const l=document.createElement('label'),r=document.createElement('input');r.type='radio';r.name='b_day';r.value=iso(d);r.dataset.today=i===0?'1':'';
+    const sp=document.createElement('span');sp.innerHTML='<small></small><b></b>';sp.firstChild.textContent=i===0?(HI?'आज':'Today'):i===1?(HI?'कल':'Tomorrow'):fmt(d,{weekday:'short'});sp.lastChild.textContent=fmt(d,{day:'numeric',month:'short'});l.append(r,sp);days.append(l)}
+  const pre=new URLSearchParams(location.search).get('s')||B.dataset.pre;if(pre){const hit=S.find(x=>x[0]===pre);if(hit)sel.dataset.pre=hit[1]}
+  function upd(){const day=$('input[name=b_day]:checked',B),today=day&&day.dataset.today;
+    $$('input[name=b_slot]',B).forEach(r=>{r.disabled=!!today&&+r.dataset.from<=hr+1;if(r.disabled&&r.checked)r.checked=false});
+    const on=sel.value==='Online physiotherapy';$$('input[name=b_mode]',B).forEach(r=>{const ok=on?r.value==='online':r.value!=='online';r.closest('label').hidden=!ok;if(!ok&&r.checked)r.checked=false});
+    if(!$('input[name=b_mode]:checked',B))$(`input[name=b_mode][value="${on?'online':'home'}"]`,B).checked=true;
+    const m=$('input[name=b_mode]:checked',B).value;mi.value=m;$('.bpl',B).hidden=m!=='home';
+    di.value=day?day.value:'';const s=$('input[name=b_slot]:checked',B);si.value=s?s.dataset.label:'';
+    $$('.bq',B).forEach(q=>q.removeAttribute('data-err'));
+    if(day&&s){const when=fmt(new Date(day.value+'T12:00:00'),{weekday:'short',day:'numeric',month:'short'})+', '+s.dataset.show;
+      f.dataset.ok=HI?`${when} के लिए अनुरोध भेज दिया गया। हम WhatsApp या फ़ोन पर पक्का करेंगे। तब तक यह केवल अनुरोध है।`:`Slot requested: ${when}. We will confirm on WhatsApp or by phone. Until then, it is a request.`;
+      f.dataset.wa=(HI?'मुझे यह समय चाहिए: ':'I would like ')+when+', '+$('input[name=b_mode]:checked',B).dataset.show+'.'}}
+  B.addEventListener('change',upd);
+  f.addEventListener('submit',e=>{upd();const miss=[!di.value&&$('.bq[data-q=day]',B),!si.value&&$('.bq[data-q=time]',B)].filter(Boolean);
+    if(miss.length){e.preventDefault();e.stopImmediatePropagation();miss.forEach(q=>q.setAttribute('data-err',''));miss[0].scrollIntoView({block:'center',behavior:calm?'auto':'smooth'})}},true);
+  idle(()=>{if(sel.dataset.pre){sel.value=sel.dataset.pre}upd()});
+});
+
+/* ---------- Google reviews ---------- */
+const rvs=$$('[data-rv]');
+if(rvs.length){let got;const show=()=>{if(got)return;got=1;fetch('/api/reviews').then(r=>r.status===200?r.json():null).then(d=>{if(!d||(!d.rating&&!(d.reviews||[]).length))return;
+  rvs.forEach(sec=>{const box=$('.rvx',sec),sum=$('.rvs',sec);
+    if(d.rating){sum.innerHTML='<b></b><span class="stars"></span><span></span>';sum.firstChild.textContent=(+d.rating).toFixed(1);sum.children[1].style.setProperty('--r',d.rating);sum.children[1].textContent='★★★★★';sum.children[1].setAttribute('aria-label',(+d.rating).toFixed(1)+(HI?' / 5':' out of 5'));sum.lastChild.textContent=d.count?(HI?`Google पर ${d.count.toLocaleString('en-IN')} रिव्यू`:`${d.count.toLocaleString('en-IN')} reviews on Google`):(HI?'Google पर रिव्यू':'Reviews on Google')}
+    box.replaceChildren(...(d.reviews||[]).slice(0,3).map(x=>{const c=document.createElement('figure');c.innerHTML='<span class="stars"></span><blockquote></blockquote><figcaption><b></b><small></small></figcaption>';
+      const st=c.firstChild;st.style.setProperty('--r',x.rating);st.textContent='★★★★★';st.setAttribute('aria-label',x.rating+(HI?' / 5':' out of 5'));$('blockquote',c).textContent=x.text;
+      const who=$('b',c);if(x.authorUrl){const a=document.createElement('a');a.href=x.authorUrl;a.rel='nofollow noopener';a.target='_blank';a.textContent=x.author;who.append(a)}else who.textContent=x.author;$('small',c).textContent=x.when||'';return c}));
+    const a=$('.rva',sec);if(d.url)a.href=d.url;sec.hidden=false})}).catch(()=>{})};
+  if('IntersectionObserver'in window){const io=new IntersectionObserver(e=>{if(e.some(x=>x.isIntersecting)){show();io.disconnect()}},{rootMargin:'900px'});rvs.forEach(r=>io.observe(r.parentElement||r))}else show()}
+
+/* ---------- tags load after the page is usable: Google Tag Manager, or GA4 / Google Ads and the Meta pixel ---------- */
+if(C.gtm||TR.ga4||TR.ads||TR.meta){let done;const add=src=>{const s=document.createElement('script');s.async=1;s.src=src;document.head.append(s)};
+  const go=()=>{if(done)return;done=1;if(C.gtm){dl.push({'gtm.start':Date.now(),event:'gtm.js'});add('https://www.googletagmanager.com/gtm.js?id='+C.gtm)}
+    if(TR.ga4||TR.ads)add('https://www.googletagmanager.com/gtag/js?id='+(TR.ga4||TR.ads));if(TR.meta)add('https://connect.facebook.net/en_US/fbevents.js')};
   ['pointerdown','keydown','scroll','touchstart'].forEach(e=>addEventListener(e,go,{once:true,passive:true}));addEventListener('load',()=>setTimeout(go,1800))}
 })();
