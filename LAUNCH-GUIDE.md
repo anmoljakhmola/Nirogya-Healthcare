@@ -49,7 +49,7 @@ Do not click Deploy yet. Do Part 3 first.
 4. In **Value** type a strong password of your own. Do not share it in chat or email.
 5. Click **Save**.
 
-**Permanent storage for leads**
+**Permanent storage for leads and website edits**
 
 1. In the left menu click **Persistent Storage**.
 2. Click **+ Add**. Choose **Volume Mount**.
@@ -57,7 +57,7 @@ Do not click Deploy yet. Do Part 3 first.
 4. In **Destination Path** type `/data`.
 5. Click **Add** or **Save**.
 
-Without this storage, all leads are deleted each time you deploy. If you forget it, the lead page shows a red warning.
+Without this storage, all leads, SEO changes, blog articles and uploaded pictures are deleted each time you deploy. If you forget it, the admin panel shows a red warning on the Leads page.
 
 ## Part 4. Deploy and test
 
@@ -113,6 +113,8 @@ Links from the old website, including the old `/landing-page/` used by ads, go t
 Keep the Web app URL private. Anyone who has it can add rows to the sheet.
 
 ## Part 7. Google tracking and Search Console
+
+Easier way: put the IDs in the admin panel under **Settings** → **Tracking**, then click **Publish** (Part 11). The steps below do the same through GitHub.
 
 Use **either** Google Tag Manager **or** the direct IDs below, not both. Using both counts every lead twice.
 
@@ -224,6 +226,8 @@ Never write or change a review yourself. Showing made-up reviews can break consu
 
 ## Part 10. Prices and booking times
 
+Easier way: change prices and booking times in the admin panel under **Settings**, then click **Publish** (Part 11). The steps below do the same through GitHub.
+
 **Prices in "What will it cost?"**
 
 The cost tool is on the home page and at `/cost/`. Without prices it shows the plan and says the exact price comes on a call, which also brings leads. To show price ranges:
@@ -245,17 +249,121 @@ The booking page is at `/book/` for physiotherapy, home tests and doctor visits.
 
 A booking is a request. The team confirms it on WhatsApp or by phone, and the page says so.
 
+## Part 11. The admin panel: SEO, blog and website text
+
+Open `https://your-domain/admin` and log in with your `ADMIN_PASSWORD`. The menu on the left (at the top on a phone) has these sections:
+
+| Section | What you do there |
+|---|---|
+| Leads | See and update enquiries, download them for Excel, send a test alert |
+| Pages & SEO | Change the Google title, description, main heading, share picture and Google visibility of any page |
+| Area page patterns | Change the titles of all 2,880 service-in-area pages and 96 area pages at once |
+| Blog | Write articles with headings, links, pictures and questions |
+| Page content | Change the text of the 30 service pages, the team and the home page, in English and Hindi |
+| Redirects | Send an old or wrong address to the right page |
+| SEO health | See which pages have a title, description or text problem |
+| Settings | Business details, website address, Search Console code, tracking IDs, prices, booking times, reviews |
+| Backups & images | Go back to an earlier version, keep a copy of all edits, manage pictures |
+
+**How saving works**
+
+1. Type your change. It saves by itself. The top right says **All saved**.
+2. The bar at the top says how many changes are not on the website yet.
+3. Click **See changes** to check the list.
+4. Click **Publish**.
+5. Wait about 15 seconds. The bar says **Website is up to date**.
+
+To throw away everything you have not published, click **Undo all**, then click it again to confirm.
+
+**Change what Google shows for one page**
+
+1. Click **Pages & SEO**.
+2. Type part of the page name in the search box, for example `nursing`.
+3. Click the page.
+4. Change **Title on Google**. Aim for 30 to 60 characters. The counter turns green when the length is good.
+5. Change **Description on Google**. Aim for 70 to 160 characters.
+6. Check the preview at the top.
+7. Click **Publish**.
+
+An empty box means the website's own text is used. It is shown greyed in the box.
+
+**Change all area pages at once**
+
+1. Click **Area page patterns**.
+2. Click in **Title on Google** under **Service in an area pages**.
+3. Type the pattern. Click a word such as **{area}** to add it where the cursor is. Example: `{service} in {area} | Call {phone}`
+4. Check the previews. A red note means every page would get the same title.
+5. Click **Publish**.
+
+**Write a blog article**
+
+1. Click **Blog**.
+2. Click **+ Write a new article**.
+3. Type the **Title**. The address fills in by itself.
+4. Type a **Short description**.
+5. Click **Add a picture**. Choose a photo. Type what the picture shows. Click **Use this picture**.
+6. Write the article in the big box. Click **Heading** before each main part. You can also paste from Word or Google Docs.
+7. To link to a service page: select a word, click **Link**, choose the page from the list, click **Add link**.
+8. Tick the services the article is about.
+9. Under **SEO**, type the **Main search words**, for example `bedridden patient care`. Follow the checklist.
+10. Change **Status** to **Published**.
+11. Click **Publish** at the top.
+
+The article appears at `/blog/`, in the menu, the footer, the site map and the sitemap for Google. Hindi articles appear at `/hi/blog/`.
+
+**Move the website to nirogyahealthcare.in**
+
+Do this only after the domain opens the website (Part 5).
+
+1. Click **Settings**.
+2. In **Main website address** type `https://nirogyahealthcare.in`
+3. Click **Publish**.
+
+Google is then told that this is the real address. Every other address, such as the test link, stays hidden from Google.
+
+**Add the Search Console code**
+
+1. In Google Search Console, choose **HTML tag** and copy it.
+2. In the admin panel click **Settings**.
+3. Paste it into **Google Search Console code**. The whole tag is fine.
+4. Click **Publish**.
+5. In Search Console click **Verify**.
+6. In Search Console open **Sitemaps**, type `sitemap.xml`, click **Submit**.
+
+**If you make a mistake**
+
+1. Click **Backups & images**.
+2. Under **Earlier versions**, find the version from before the mistake.
+3. Click **Load this version**, then click it again to confirm.
+4. Click **Publish**.
+
+Every publish keeps the version before it. The last 30 are kept.
+
+**Keep a copy of all your edits**
+
+Once a month:
+
+1. Click **Backups & images**.
+2. Click **Download my edits**.
+3. Keep the file safe.
+
+To load it back, click **Load edits from a file**, choose the file, then click **Publish**.
+
 ## Hindi pages
 
 The Hindi pages are under `/hi/`: the home page, the four service groups, all 30 services, the cost tool, booking, team and contact. Every page has a हिंदी / English switch at the top. The area pages (service in each sector) stay in English, and their switch opens the Hindi service page.
 
-Hindi text is in `hi-home-care.js`, `hi-other.js` and `hi-ui.js`, and the Hindi clinic timings are in `site-config.json`. The Hindi fonts are cut down to the letters the site uses, to keep pages fast. If you add a lot of new Hindi text, ask the developer to refresh `anek-deva.woff2` and `kalam-deva.woff2`.
+Hindi text can be changed in the admin panel (Part 11). The Hindi fonts are cut down to the letters the site uses, to keep pages fast. When new Hindi words are added in the admin panel, the website switches to the full Hindi font by itself, so every letter shows correctly.
 
 ---
 
 ## Changing things later
 
-All basic details are in `site-config.json`: phone, WhatsApp, email, address, hours, the 5,000+ and 100+ figures, and social links. Edit the file on GitHub, commit, then click **Redeploy** in Coolify.
+Use the admin panel for SEO, articles, service text, team roles, prices, booking times, reviews, tracking IDs and business details (Part 11). No GitHub or Redeploy is needed for those.
+
+What you change in the admin panel wins over the files below. If you change the same thing in a file on GitHub, the admin panel value is still used. To go back to the file's value, press **Reset** next to that box in the admin panel.
+
+The files are still there for bigger changes. Edit the file on GitHub, commit, then click **Redeploy** in Coolify.
 
 | What | File |
 |---|---|
@@ -295,6 +403,8 @@ To open everything at once, write:
 
 | Problem | What to do |
 |---|---|
+| Publish says "Last update failed" | Your live website did not change. Undo your last change and press **Publish** again. Click **Last update failed** to see the reason |
+| Admin changes gone after a deploy | Persistent Storage at `/data` is missing (Part 3). Add it, then load your edits again from **Backups & images** → **Load edits from a file** |
 | Deploy fails | Check that Build Pack is **Dockerfile** and Base Directory is `/` |
 | "No available server" or "Bad gateway" | Check that Ports Exposes is `3000`, then Redeploy |
 | Login says the password is not set | Add `ADMIN_PASSWORD` in Environment Variables, then Redeploy |
