@@ -1,7 +1,14 @@
 // Serves the website, receives the lead form and runs the /admin page. No packages needed.
 import http from 'node:http';import fs from 'node:fs';import path from 'node:path';import zlib from 'node:zlib';import crypto from 'node:crypto';
 const PORT=process.env.PORT||3000,ROOT=path.resolve('dist'),DATA=process.env.DATA_DIR||'/data',FILE=path.join(DATA,'leads.json');
-const PASS=process.env.ADMIN_PASSWORD||'',HOOK=process.env.NOTIFY_WEBHOOK_URL||'';
+let MAIN_HOST=null;const mainHost=()=>MAIN_HOST??(MAIN_HOST=(()=>{try{return new URL(CFG.domain).host}catch{return ''}})());
+const ENV=process.env,PASS=ENV.ADMIN_PASSWORD||'',HOOK=ENV.NOTIFY_WEBHOOK_URL||'';
+/* instant alerts: Telegram bot and/or WhatsApp (CallMeBot). Each is off until its settings are added in Coolify */
+const TG_TOKEN=(ENV.TELEGRAM_BOT_TOKEN||'').trim(),TG_CHATS=(ENV.TELEGRAM_CHAT_ID||'').split(',').map(x=>x.trim()).filter(Boolean);
+const WA_ALERTS=(ENV.WHATSAPP_ALERTS||'').split(',').map(x=>x.trim().split(':')).filter(a=>a.length===2&&a[0]&&a[1]).map(([ph,key])=>({ph:ph.replace(/[^\d]/g,''),key:key.trim()}));
+const TG_API=ENV.TELEGRAM_API||'https://api.telegram.org',CMB_API=ENV.CALLMEBOT_API||'https://api.callmebot.com',PLACES_API=ENV.PLACES_API||'https://places.googleapis.com';
+/* Google reviews: live from the Places API when both are set, otherwise the reviews typed into site-config.json */
+const G_KEY=(ENV.GOOGLE_PLACES_API_KEY||'').trim(),G_PLACE=(ENV.GOOGLE_PLACE_ID||'').trim();
 const CFG=JSON.parse(fs.readFileSync('site-config.json','utf8'));
 fs.mkdirSync(DATA,{recursive:true});
 /* true when leads are on permanent storage, so a new deploy does not wipe them */
@@ -42,12 +49,48 @@ async function lead(req,res){
   const phone=ph.startsWith('+')&&!ph.startsWith('+91')?ph:'+91'+ph.slice(-10),now=Date.now();
   const same=leads.find(l=>l.phone===phone&&now-l.at<3e5);
   const L={id:crypto.randomBytes(6).toString('hex'),at:now,status:'New',note:'',name,phone,service:clip(d.service,80),place:clip(d.place,80),page:clip(d.page,200),first:clip(d.first,200),ref:clip(d.ref,300)};
+  /* extra details from the booking page and the price estimator */
+  const type=['booking','estimate'].includes(d.type)?d.type:'call';if(type!=='call')L.type=type;
+  if(type==='booking'){if(/^\d{4}-\d{2}-\d{2}$/.test(d.date))L.date=d.date;L.slot=clip(d.slot,60);if(['home','clinic','online'].includes(d.mode))L.mode=d.mode}
+  if(d.plan)L.plan=clip(d.plan,220);if(d.lang==='hi')L.lang='hi';
   for(const k of['utm_source','utm_medium','utm_campaign','utm_term','utm_content','gclid','gbraid','wbraid','fbclid'])if(d[k])L[k]=clip(d[k],200);
-  if(same)Object.assign(same,{name:L.name,service:L.service||same.service,place:L.place||same.place});else leads.unshift(L);
+  if(same){Object.assign(same,{name:L.name,service:L.service||same.service,place:L.place||same.place});for(const k of['type','date','slot','mode','plan','lang'])if(L[k])same[k]=L[k]}else leads.unshift(L);
   try{save()}catch(e){console.error('Could not save lead:',e.message);if(!same)leads.shift();return json(res,500,{error:'Not saved'})}
   json(res,200,{ok:true});
-  if(HOOK&&!same)notify(L);
+  if(!same)alertAll(L);else if(L.type==='booking')alertAll({...same,update:true});
 }
+/* ---------- instant alerts ---------- */
+const DAY=d=>{try{return new Date(d+'T12:00:00+05:30').toLocaleDateString('en-IN',{weekday:'short',day:'numeric',month:'short',timeZone:'Asia/Kolkata'})}catch{return d}};
+function fromWhere(l){if(l.gclid||l.gbraid||l.wbraid)return'Google Ads'+(l.utm_campaign?' ('+l.utm_campaign+')':'');if(l.fbclid)return'Facebook or Instagram ad';if(l.utm_source)return l.utm_source+(l.utm_campaign?' ('+l.utm_campaign+')':'');if(/google\./.test(l.ref))return'Google search';if(l.ref)return l.ref.replace(/^https?:\/\//,'').split('/')[0];return'Typed the address or a saved link'}
+function message(L,test){
+  if(test)return 'Test alert from the Nirogya website.\nIf you can read this, new enquiries will reach this chat the moment they arrive.';
+  const t=L.type==='booking'?'New booking request':L.type==='estimate'?'New price enquiry':'New enquiry';
+  return [`${L.update?'Updated booking':t} – Nirogya`,`Name: ${L.name}`,`Phone: ${L.phone}`,`Need: ${L.service||'Not chosen'}`,`Area: ${L.place||'Not chosen'}`,
+    L.type==='booking'?`Wants: ${L.date?DAY(L.date):'any day'}, ${L.slot||'any time'}${L.mode?', '+({home:'home visit',clinic:'at the clinic',online:'online'})[L.mode]:''}`:'',
+    L.plan?`Plan: ${L.plan}`:'',L.lang==='hi'?'Language: Hindi':'',`Came from: ${fromWhere(L)}`,`Page: ${L.page||'/'}`,`Time: ${ist(L.at)}`,`WhatsApp: https://wa.me/${L.phone.replace(/\D/g,'')}`].filter(Boolean).join('\n')}
+async function tries(f,label,n=0){try{await f()}catch(e){console.error(label+' alert failed:',e.message);if(n<2)setTimeout(()=>tries(f,label,n+1),2e4*(n+1));else throw e}}
+const ok=async r=>{if(!r.ok)throw new Error('status '+r.status+' '+(await r.text().catch(()=>'')).slice(0,160));return r};
+const sendTG=text=>Promise.all(TG_CHATS.map(c=>fetch(`${TG_API}/bot${TG_TOKEN}/sendMessage`,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({chat_id:c,text,disable_web_page_preview:true}),signal:AbortSignal.timeout(15000)}).then(ok)));
+const sendWA=text=>Promise.all(WA_ALERTS.map(w=>fetch(`${CMB_API}/whatsapp.php?phone=%2B${w.ph}&text=${encodeURIComponent(text)}&apikey=${encodeURIComponent(w.key)}`,{signal:AbortSignal.timeout(20000)}).then(ok)));
+function alertAll(L){const text=message(L);
+  if(TG_TOKEN&&TG_CHATS.length)tries(()=>sendTG(text),'Telegram').catch(()=>{});
+  if(WA_ALERTS.length)tries(()=>sendWA(text),'WhatsApp').catch(()=>{});
+  if(HOOK&&!L.update)notify(L)}
+/* ---------- Google reviews ---------- */
+let rv={at:0,data:null,fail:0};
+async function reviews(){
+  const now=Date.now();
+  if(G_KEY&&G_PLACE){
+    if(rv.data&&now-rv.at<6*36e5)return rv.data;
+    if(rv.fail&&now-rv.fail<6e5)return rv.data||manual();
+    try{const r=await ok(await fetch(`${PLACES_API}/v1/places/${encodeURIComponent(G_PLACE)}?languageCode=en`,{headers:{'X-Goog-Api-Key':G_KEY,'X-Goog-FieldMask':'rating,userRatingCount,reviews,googleMapsUri'},signal:AbortSignal.timeout(12000)}));
+      const g=await r.json(),min=(CFG.reviews&&CFG.reviews.min_stars)||4;
+      rv={at:now,fail:0,data:{source:'google',rating:g.rating||null,count:g.userRatingCount||0,url:g.googleMapsUri||CFG.google_listing,
+        reviews:(g.reviews||[]).filter(x=>x.rating>=min&&x.text&&x.text.text).slice(0,6).map(x=>({author:clip(x.authorAttribution?.displayName,80),authorUrl:clip(x.authorAttribution?.uri,300),rating:x.rating,text:clip(x.text.text,700),when:clip(x.relativePublishTimeDescription,40)}))}};
+      return rv.data}catch(e){console.error('Google reviews could not be loaded:',e.message);rv.fail=now;return rv.data||manual()}}
+  return manual()}
+function manual(){const m=CFG.reviews||{},list=(m.list||[]).filter(x=>x&&x.author&&x.text&&x.rating);if(!m.rating&&!list.length)return null;
+  return{source:'manual',rating:m.rating||null,count:m.count||0,url:m.url||CFG.google_listing,reviews:list.slice(0,6).map(x=>({author:clip(x.author,80),rating:Math.max(1,Math.min(5,Math.round(x.rating))),text:clip(x.text,700),when:clip(x.when||'',40)}))}}
 async function notify(L,n=0){try{const r=await fetch(HOOK,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({...L,time:ist(L.at)}),signal:AbortSignal.timeout(15000)});if(!r.ok)throw new Error('status '+r.status)}catch(e){console.error('Notification failed:',e.message);if(n<2)setTimeout(()=>notify(L,n+1),2e4*(n+1))}}
 const ist=t=>new Date(t).toLocaleString('en-IN',{timeZone:'Asia/Kolkata',day:'2-digit',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit'});
 /* ---------- admin ---------- */
@@ -56,7 +99,7 @@ const sign=e=>e+'.'+crypto.createHmac('sha256',KEY).update(String(e)).digest('he
 const eq=(a,b)=>{const x=crypto.createHash('sha256').update(String(a)).digest(),y=crypto.createHash('sha256').update(String(b)).digest();return crypto.timingSafeEqual(x,y)};
 const authed=r=>{const m=/(?:^|;\s*)na=([^;]+)/.exec(r.headers.cookie||'');if(!m||!PASS)return false;const e=m[1].split('.')[0];return Number(e)>Date.now()&&eq(m[1],sign(e))};
 const ADMIN=fs.readFileSync(fs.existsSync('admin.html')?'admin.html':'src/admin.html','utf8');
-const csv=()=>{const K=['at','status','name','phone','service','place','note','page','first','ref','utm_source','utm_medium','utm_campaign','utm_term','utm_content','gclid','gbraid','wbraid','fbclid'];const q=v=>{let s=String(v??'');if(/^[=+\-@\t]/.test(s))s="'"+s;return'"'+s.replace(/"/g,'""')+'"'};return'\ufeff'+[K.map(k=>k==='at'?'time':k).join(','),...leads.map(l=>K.map(k=>q(k==='at'?ist(l.at):l[k])).join(','))].join('\r\n')};
+const csv=()=>{const K=['at','status','type','name','phone','service','place','date','slot','mode','plan','lang','note','page','first','ref','utm_source','utm_medium','utm_campaign','utm_term','utm_content','gclid','gbraid','wbraid','fbclid'];const q=v=>{let s=String(v??'');if(/^[=+\-@\t]/.test(s))s="'"+s;return'"'+s.replace(/"/g,'""')+'"'};return'\ufeff'+[K.map(k=>k==='at'?'time':k).join(','),...leads.map(l=>K.map(k=>q(k==='at'?ist(l.at):l[k])).join(','))].join('\r\n')};
 async function admin(req,res,u){
   const p=u.pathname.replace(/\/$/,'');
   if(p==='/admin'){res.writeHead(200,{...SEC,'Content-Type':'text/html; charset=utf-8','Cache-Control':'no-store','X-Robots-Tag':'noindex'});return res.end(ADMIN)}
@@ -67,7 +110,11 @@ async function admin(req,res,u){
     if(!eq(d.password||'',PASS))return json(res,401,{error:'Wrong password'});
     const e=Date.now()+30*864e5;return json(res,200,{ok:true},{'Set-Cookie':`na=${sign(e)}; Path=/admin; HttpOnly; SameSite=Strict; Max-Age=2592000${req.headers['x-forwarded-proto']==='https'?'; Secure':''}`})}
   if(!authed(req))return json(res,401,{error:'Please log in'});
-  if(p==='/admin/leads'&&req.method==='GET')return json(res,200,{leads,notify:!!HOOK,kept:KEPT});
+  if(p==='/admin/leads'&&req.method==='GET')return json(res,200,{leads,notify:!!HOOK,kept:KEPT,alerts:{telegram:!!(TG_TOKEN&&TG_CHATS.length),whatsapp:WA_ALERTS.length>0,sheet:!!HOOK},reviews:G_KEY&&G_PLACE?'google':(manual()?'manual':'off')});
+  if(p==='/admin/test-alert'&&req.method==='POST'){const text=message(null,true),out={};
+    if(TG_TOKEN&&TG_CHATS.length)out.telegram=await sendTG(text).then(()=>'sent',e=>'failed: '+e.message);else out.telegram='not set up';
+    if(WA_ALERTS.length)out.whatsapp=await sendWA(text).then(()=>'sent',e=>'failed: '+e.message);else out.whatsapp='not set up';
+    return json(res,200,out)}
   if(p==='/admin/leads.csv'){res.writeHead(200,{...SEC,'Content-Type':'text/csv; charset=utf-8','Cache-Control':'no-store','Content-Disposition':'attachment; filename="nirogya-leads.csv"'});return res.end(csv())}
   if(p==='/admin/update'&&req.method==='POST'){let d={};try{d=JSON.parse(await body(req))}catch{}const i=leads.findIndex(l=>l.id===d.id);if(i<0)return json(res,404,{error:'Not found'});
     if(d.remove)leads.splice(i,1);else{if(['New','Called','Booked','Not interested'].includes(d.status))leads[i].status=d.status;if(typeof d.note==='string')leads[i].note=clip(d.note,500)}save();return json(res,200,{ok:true})}
@@ -77,9 +124,12 @@ async function admin(req,res,u){
 http.createServer(async(req,res)=>{try{
   const u=new URL(req.url,'http://x');let p;try{p=decodeURIComponent(u.pathname)}catch{p='/404'}
   if(p==='/healthz')return json(res,200,{ok:true});
-  const host=String(req.headers.host||'');if(host.startsWith('www.'))return go(res,`${CFG.domain}${req.url}`);
-  if(/\.(sslip\.io|nip\.io|traefik\.me)(:\d+)?$/.test(host))res.setHeader('X-Robots-Tag','noindex'); /* Coolify test links stay out of Google */
+  const host=String(req.headers.host||'');/* www.anything goes to the same address without www, so a second domain or a test domain keeps working */
+  if(host.startsWith('www.'))return go(res,`https://${host.slice(4).replace(/:\d+$/,'')}${req.url}`);
+  /* only the main domain from site-config.json is shown to Google; test links and other domains are not */
+  if(host.replace(/:\d+$/,'')!==mainHost())res.setHeader('X-Robots-Tag','noindex'); /* Coolify test links stay out of Google */
   if(p==='/api/lead')return req.method==='POST'?await lead(req,res):json(res,405,{error:'POST only'});
+  if(p==='/api/reviews'){const d=await reviews();if(!d){res.writeHead(204,{...SEC,'Cache-Control':'public, max-age=600'});return res.end()}return json(res,200,d,{'Cache-Control':'public, max-age=1800'})}
   if(p.startsWith('/admin'))return await admin(req,res,u);
   if(!['GET','HEAD'].includes(req.method))return json(res,405,{error:'Not allowed'});
   if(p.startsWith('/a/')){const n=path.basename(p),f=path.join(ROOT,'a',n),c=/^app\.|\.woff2$/.test(n)?'public, max-age=31536000, immutable':'public, max-age=604800';if(fs.existsSync(f+'.br'))return sendFile(req,res,f+'.br',200,c);if(n&&fs.existsSync(f))return sendFile(req,res,f,200,c);return json(res,404,{error:'Not found'})}
@@ -92,5 +142,5 @@ http.createServer(async(req,res)=>{try{
   /* a wrong address inside a real section goes to the closest real page */
   const s=clean.split('/').filter(Boolean);for(let i=s.length-1;i>0;i--){const t='/'+s.slice(0,i).join('/')+'/';if(has(t))return go(res,t,302)}
   return sendFile(req,res,path.join(ROOT,'404/index.html.br'),404)
-}catch(e){console.error(e.message);if(!res.headersSent)json(res,500,{error:'Something went wrong'});else res.end()}}).listen(PORT,'0.0.0.0',()=>console.log(`Nirogya website is running on port ${PORT}. Admin password ${PASS?'is set':'is NOT set'}. Leads are kept in ${FILE}${KEPT?'':' (NOT permanent: add a volume at /data in Coolify)'}`));
+}catch(e){console.error(e.message);if(!res.headersSent)json(res,500,{error:'Something went wrong'});else res.end()}}).listen(PORT,'0.0.0.0',()=>console.log(`Nirogya website is running on port ${PORT}. Admin password ${PASS?'is set':'is NOT set'}. Alerts: Telegram ${TG_TOKEN&&TG_CHATS.length?'on':'off'}, WhatsApp ${WA_ALERTS.length?'on':'off'}, sheet ${HOOK?'on':'off'}. Reviews: ${G_KEY&&G_PLACE?'live from Google':manual()?'from site-config.json':'off'}. Leads are kept in ${FILE}${KEPT?'':' (NOT permanent: add a volume at /data in Coolify)'}`));
 for(const s of['SIGTERM','SIGINT'])process.on(s,()=>process.exit(0));
