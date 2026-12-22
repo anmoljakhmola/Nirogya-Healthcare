@@ -3,14 +3,14 @@
 const S=__SERVICES__,P=__PLACES__,C=__CFG__;
 const HI=document.documentElement.lang==='hi-IN';
 /* every message the script shows, in English and Hindi */
-const T=HI?{choose:'चुनें, या पता न हो तो खाली छोड़ें',cat:{'home-care':'घर पर देखभाल',physiotherapy:'फिजियोथेरेपी',investigation:'घर पर जाँच','healing-therapies':'हीलिंग थेरेपी'},villages:'गाँव, कॉलोनी और दूसरे इलाके',sectors:'सेक्टर',outside:'चंडीगढ़ से बाहर',
+const T=HI?{choose:'चुनें, या पता न हो तो खाली छोड़ें',cat:{'home-care':'घर पर देखभाल',physiotherapy:'फिजियोथेरेपी',investigation:'घर पर जाँच','healing-therapies':'हीलिंग थेरेपी'},villages:'चंडीगढ़: गाँव, कॉलोनी और दूसरे इलाके',sectors:'चंडीगढ़: सेक्टर',outside:'कोई और जगह',
   name:'कृपया अपना नाम लिखें',phone:'कृपया सही मोबाइल नंबर लिखें',sending:'भेजा जा रहा है…',thanks:n=>`धन्यवाद, ${n}`,more:'बस एक टैप और',
   okTxt:p=>`आपका अनुरोध हमें मिल गया है। हम आपको ${p} पर कॉल करेंगे। जल्दी हो तो अभी कॉल करें।`,failTxt:'फ़ॉर्म अभी नहीं जा सका। आपकी जानकारी WhatsApp पर तैयार है। नीचे टैप करके भेजें, या हमें कॉल करें।',
   call:n=>'कॉल करें '+n,waMsg:'WhatsApp पर संदेश भेजें',waSend:'WhatsApp पर भेजें',cb:'कॉल बैक का अनुरोध',close:'बंद करें',
   waText:d=>`नमस्ते Nirogya, मैं ${d.name} हूँ। मुझे ${d.service||'देखभाल में मदद'} चाहिए${d.place?', '+d.place+' में':''}। मेरा नंबर ${d.phone} है।${d.extra?' '+d.extra:''}`,
   area:'आपका इलाका',here:'हमारा क्लिनिक यहीं है। ',far:k=>`हमारे सेक्टर 44-C क्लिनिक से सड़क से ${k.replace('about','लगभग')}। `,reach:'नर्स, अटेंडेंट और फिजियो यहाँ आ सकते हैं।',askIn:n=>`${n} में कॉल का अनुरोध करें`,seeAll:n=>`${n} का पूरा पेज`,notList:'यह हमारी सूची में नहीं है। कॉल करें, शायद हम वहाँ भी आते हों।',
   place:n=>n.replace(/^Sector /,'सेक्टर ')}
- :{choose:'Choose, or leave blank if unsure',cat:{'home-care':'Home care',physiotherapy:'Physiotherapy',investigation:'Tests at home','healing-therapies':'Healing therapies'},villages:'Villages, colonies and other areas',sectors:'Sectors',outside:'Outside Chandigarh',
+ :{choose:'Choose, or leave blank if unsure',cat:{'home-care':'Home care',physiotherapy:'Physiotherapy',investigation:'Tests at home','healing-therapies':'Healing therapies'},villages:'Chandigarh: villages and colonies',sectors:'Chandigarh: sectors',outside:'Somewhere else',
   name:'Please enter your name',phone:'Please enter a valid mobile number',sending:'Sending…',thanks:n=>`Thank you, ${n}`,more:'One more tap needed',
   okTxt:p=>'Your request has reached us. We will call you on '+p+'. If it is urgent, call us now.',failTxt:'We could not send the form just now. Your details are ready on WhatsApp. Tap below to send them, or call us.',
   call:n=>'Call '+n,waMsg:'Send a message on WhatsApp',waSend:'Send on WhatsApp',cb:'Request a callback',close:'Close',
@@ -44,7 +44,7 @@ function fill(f){
   if(s&&s.tagName==='SELECT'&&s.options.length<3){const now=s.value;s.length=0;s.add(new Option(s.dataset.ph||T.choose,''));let g,c;const only=s.dataset.only?s.dataset.only.split(','):null;
     for(const[sl,n,cat,h]of S){if(only&&!only.includes(sl))continue;if(cat!==c){g=document.createElement('optgroup');g.label=T.cat[c=cat];s.append(g)}g.append(new Option(HI&&h?h:n,n))}s.value=now||here.service;if(s.selectedIndex<0)s.value=''}
   if(l&&l.tagName==='SELECT'&&l.options.length<3){const now=l.value;l.length=0;l.add(new Option(l.dataset.ph||T.choose,''));let g,c;
-    for(const[sl,n,k]of P){if(k!==c){g=document.createElement('optgroup');g.label=(c=k)?T.villages:T.sectors;l.append(g)}g.append(new Option(T.place(n),n))}l.add(new Option(T.outside,'Outside Chandigarh'));l.value=now||here.place;if(l.selectedIndex<0)l.value=''}
+    for(const[sl,n,k]of P){if(k!==c){g=document.createElement('optgroup');c=k;g.label=typeof k==='string'?k:k?T.villages:T.sectors;l.append(g)}g.append(new Option(T.place(n),n))}l.add(new Option(T.outside,'Somewhere else'));l.value=now||here.place;if(l.selectedIndex<0)l.value=''}
   f.dataset.t=Date.now();
 }
 const phoneOk=v=>{const d=v.replace(/[^\d+]/g,'');return /^(\+?91|0)?[6-9]\d{9}$/.test(d)||/^\+(?!91)\d{8,14}$/.test(d)};
@@ -93,7 +93,7 @@ document.addEventListener('click',e=>{
 /* hide the bottom bar while a form is on screen */
 const bar=$('.bar');if(bar&&forms.length&&'IntersectionObserver'in window){const on=new Set;const io=new IntersectionObserver(x=>{x.forEach(i=>i.isIntersecting?on.add(i.target):on.delete(i.target));bar.classList.toggle('off',on.size>0)},{threshold:.45});forms.forEach(f=>io.observe(f))}
 
-/* ---------- hand-drawn city map: search, drag, pinch, tap ---------- */
+/* ---------- city map: search, drag, pinch, tap ---------- */
 const mx=$('.mx');
 if(mx){
   const pane=$('.mxp',mx),mm=$('.mxm',mx),card=$('.mxc',mx),inp=$('#mxq'),list=$('#mxl');
@@ -109,13 +109,13 @@ if(mx){
     (function f(n){if(id!==run)return;const p=d?Math.min(1,(n-t0)/d):1,e=ease(p);k=k0+(k2-k0)*e;x=x0+(x2-x0)*e;y=y0+(y2-y0)*e;apply();p<1&&requestAnimationFrame(f)})(t0)};
   const zoomAt=(f,cx,cy,d=260)=>{const k2=Math.max(1,Math.min(5,k*f)),x2=cx-(cx-x)*k2/k,y2=cy-(cy-y)*k2/k;if(!d){k=k2;x=x2;y=y2;apply()}else to(k2,x2,y2,d)};
   const road=(px,py)=>{const m=Math.round(py+(0>py?66:-66)),r=14,s=Math.sign(px)||1,u=Math.sign(m)||1;if(Math.abs(px)<30)return`M0 0V${m}`;if(Math.abs(m)<20)return`M0 0H${px}`;return`M0 0V${m-u*r}Q0 ${m} ${s*r} ${m}H${px}`};
-  function setup(){size();rt=$('.rt',svg);rt2=$('.rt2',svg);tok=$('.tok',svg);hlw=$('.hlw',svg);$('.hl',svg)?.setAttribute('pathLength','1');
+  function setup(){size();rt=$('.rt',svg);rt2=$('.rt2',svg);tok=$('.tok',svg);hlw=$('.hlw',svg);
     places=$$('a[data-n]',svg).map(a=>{a.setAttribute('tabindex','-1');return{a,n:a.dataset.n,x:+a.dataset.x,y:+a.dataset.y,k:a.dataset.k,h:a.getAttribute('href'),t:!!$('text',a),s:(a.dataset.n+'|'+a.dataset.a).toLowerCase()}});
     apply();'ResizeObserver'in window&&new ResizeObserver(()=>{size();apply()}).observe(pane);
     if(inp.value.trim())suggest()}
   function pick(p,user){if(!p)return;if(user&&inp)inp.value=p.n;places.forEach(q=>q.a.classList.toggle('on',q===p));
-    hlw.setAttribute('transform',`translate(${p.x} ${p.y}) scale(${p.t?1:.6})`);hlw.setAttribute('opacity','1');hlw.classList.remove('go');void hlw.getBBox();hlw.classList.add('go');
-    const d=road(p.x,p.y);rt.setAttribute('d',d);rt2.setAttribute('d',d);rt2.classList.remove('in');const L=rt.getTotalLength(),id=++draw,t0=performance.now(),D=calm?0:Math.min(1700,600+L*1.3);rt.style.strokeDasharray=L;
+    hlw.setAttribute('transform',`translate(${p.x} ${p.y}) scale(${p.t?1:.42})`);hlw.setAttribute('opacity','1');
+    const d=road(p.x,p.y)+(p.t?'':`V${p.y}`);rt.setAttribute('d',d);rt2.setAttribute('d',d);rt2.classList.remove('in');const L=rt.getTotalLength(),id=++draw,t0=performance.now(),D=calm?0:Math.min(1700,600+L*1.3);rt.style.strokeDasharray=L;
     (function f(n){if(id!==draw)return;const q=D?Math.min(1,(n-t0)/D):1,e=ease(q),pt=rt.getPointAtLength(L*e);rt.style.strokeDashoffset=L*(1-e);tok.setAttribute('transform',`translate(${pt.x.toFixed(1)} ${pt.y.toFixed(1)})`);q<1?requestAnimationFrame(f):rt2.classList.add('in')})(t0);
     card.innerHTML='<p class="hand"></p><h3></h3><p></p><div class="mxa"><button class="b" type="button" data-cb=""></button><a class="tl"></a></div>';$('.hand',card).textContent=T.area;
     const pn=T.place(p.n),ps=pn.replace(/ \(.*\)$/,'');$('h3',card).textContent=pn;$('p:not(.hand)',card).textContent=(p.n==='Sector 44'?T.here:T.far(p.k))+T.reach;
@@ -197,10 +197,13 @@ $$('.bkg').forEach(B=>{const D=JSON.parse(B.dataset.bk),f=$('form',B),days=$('.b
     const l=document.createElement('label'),r=document.createElement('input');r.type='radio';r.name='b_day';r.value=iso(d);r.dataset.today=i===0?'1':'';
     const sp=document.createElement('span');sp.innerHTML='<small></small><b></b>';sp.firstChild.textContent=i===0?(HI?'आज':'Today'):i===1?(HI?'कल':'Tomorrow'):fmt(d,{weekday:'short'});sp.lastChild.textContent=fmt(d,{day:'numeric',month:'short'});l.append(r,sp);days.append(l)}
   const pre=new URLSearchParams(location.search).get('s')||B.dataset.pre;if(pre){const hit=S.find(x=>x[0]===pre);if(hit)sel.dataset.pre=hit[1]}
+  /* clinic is offered first, except for services that come to the home */
+  let touched=0;const mode0=()=>{if(touched)return;const n=(S.find(x=>x[1]===sel.value)||[])[0]||'',c=(S.find(x=>x[1]===sel.value)||[])[2];$(`input[name=b_mode][value="${c==='investigation'||/at-home/.test(n)?'home':'clinic'}"]`,B).checked=true};
+  $$('input[name=b_mode]',B).forEach(r=>r.addEventListener('change',()=>touched=1));sel.addEventListener('change',mode0);
   function upd(){const day=$('input[name=b_day]:checked',B),today=day&&day.dataset.today;
     $$('input[name=b_slot]',B).forEach(r=>{r.disabled=!!today&&+r.dataset.from<=hr+1;if(r.disabled&&r.checked)r.checked=false});
-    const on=sel.value==='Online physiotherapy';$$('input[name=b_mode]',B).forEach(r=>{const ok=on?r.value==='online':r.value!=='online';r.closest('label').hidden=!ok;if(!ok&&r.checked)r.checked=false});
-    if(!$('input[name=b_mode]:checked',B))$(`input[name=b_mode][value="${on?'online':'home'}"]`,B).checked=true;
+    const on=sel.value==='Online physiotherapy';$$('input[name=b_mode]',B).forEach(r=>{const ct=(S.find(x=>x[1]===sel.value)||[])[2]==='healing-therapies'||sel.value==='Physiotherapy at our clinic';const ok=on?r.value==='online':ct?r.value==='clinic':r.value!=='online';r.closest('label').hidden=!ok;if(!ok&&r.checked)r.checked=false});
+    if(!$('input[name=b_mode]:checked',B))$(`input[name=b_mode][value="${on?'online':'clinic'}"]`,B).checked=true;
     const m=$('input[name=b_mode]:checked',B).value;mi.value=m;$('.bpl',B).hidden=m!=='home';
     di.value=day?day.value:'';const s=$('input[name=b_slot]:checked',B);si.value=s?s.dataset.label:'';
     $$('.bq',B).forEach(q=>q.removeAttribute('data-err'));
@@ -210,8 +213,14 @@ $$('.bkg').forEach(B=>{const D=JSON.parse(B.dataset.bk),f=$('form',B),days=$('.b
   B.addEventListener('change',upd);
   f.addEventListener('submit',e=>{upd();const miss=[!di.value&&$('.bq[data-q=day]',B),!si.value&&$('.bq[data-q=time]',B)].filter(Boolean);
     if(miss.length){e.preventDefault();e.stopImmediatePropagation();miss.forEach(q=>q.setAttribute('data-err',''));miss[0].scrollIntoView({block:'center',behavior:calm?'auto':'smooth'})}},true);
-  idle(()=>{if(sel.dataset.pre){sel.value=sel.dataset.pre}upd()});
+  idle(()=>{if(sel.dataset.pre){sel.value=sel.dataset.pre;mode0()}upd()});
 });
+
+/* ---------- sections ease in as they arrive. Nothing is hidden if this does not run ---------- */
+if(!calm&&'IntersectionObserver'in window&&body.animate)idle(()=>{const q='.sec h2,.rv,.sv>a,.tc,.p,.ch2>article,.cv>a,.tm>li,.jr>li,.vp,.rvx,.st';let n=0,t=0;
+  const io=new IntersectionObserver(es=>{const now=performance.now();if(now-t>120)n=0;t=now;for(const e of es){if(!e.isIntersecting)continue;io.unobserve(e.target);
+    e.target.animate([{opacity:0,transform:'translateY(18px)'},{opacity:1,transform:'none'}],{duration:640,delay:Math.min(n++,5)*70,easing:'cubic-bezier(.2,.7,.2,1)',fill:'backwards'})}});
+  $$(q).forEach(e=>{if(e.getBoundingClientRect().top>innerHeight&&!e.parentElement.closest(q))io.observe(e)})});
 
 /* ---------- Google reviews ---------- */
 const rvs=$$('[data-rv]');

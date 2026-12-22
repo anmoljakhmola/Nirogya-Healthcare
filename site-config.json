@@ -21,7 +21,10 @@
   "google_site_verification": "",
   "google_indexed_services": [
     "nursing-care", "elderly-care", "patient-attendant", "live-in-24-hour-care",
-    "icu-critical-care", "post-hospital-care", "newborn-baby-care", "physiotherapy-at-home"
+    "icu-critical-care", "post-hospital-care", "newborn-baby-care", "physiotherapy-at-home", "physiotherapy-clinic"
+  ],
+  "google_indexed_other_cities": [
+    "nursing-care", "elderly-care", "patient-attendant", "physiotherapy-at-home", "physiotherapy-clinic"
   ],
 
   "tracking": {

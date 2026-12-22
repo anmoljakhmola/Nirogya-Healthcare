@@ -257,9 +257,9 @@ Open `https://your-domain/admin` and log in with your `ADMIN_PASSWORD`. The menu
 |---|---|
 | Leads | See and update enquiries, download them for Excel, send a test alert |
 | Pages & SEO | Change the Google title, description, main heading, share picture and Google visibility of any page |
-| Area page patterns | Change the titles of all 2,880 service-in-area pages and 96 area pages at once |
+| Area page patterns | Change the titles of all service-in-area pages at once, for Chandigarh and for the other cities |
 | Blog | Write articles with headings, links, pictures and questions |
-| Page content | Change the text of the 30 service pages, the team and the home page, in English and Hindi |
+| Page content | Change the text and picture of the 31 service pages, the team and the home page, in English and Hindi |
 | Redirects | Send an old or wrong address to the right page |
 | SEO health | See which pages have a title, description or text problem |
 | Settings | Business details, website address, Search Console code, tracking IDs, prices, booking times, reviews |
@@ -271,7 +271,7 @@ Open `https://your-domain/admin` and log in with your `ADMIN_PASSWORD`. The menu
 2. The bar at the top says how many changes are not on the website yet.
 3. Click **See changes** to check the list.
 4. Click **Publish**.
-5. Wait about 15 seconds. The bar says **Website is up to date**.
+5. Wait about 30 seconds. The bar says **Website is up to date**.
 
 To throw away everything you have not published, click **Undo all**, then click it again to confirm.
 
@@ -294,6 +294,24 @@ An empty box means the website's own text is used. It is shown greyed in the box
 3. Type the pattern. Click a word such as **{area}** to add it where the cursor is. Example: `{service} in {area} | Call {phone}`
 4. Check the previews. A red note means every page would get the same title.
 5. Click **Publish**.
+
+**Put your own photo on a service or therapy**
+
+1. Click **Page content**.
+2. Click the service, for example **Craniosacral therapy**.
+3. Under **Picture**, click **Change picture**.
+4. Click **Upload a picture from this device** and choose the photo.
+5. Type what the photo shows. Click **Use this picture**.
+6. Click **Publish**.
+
+Use photos wider than they are tall. Ask permission before showing a patient's face.
+
+**Choose which area pages Google sees in the new cities**
+
+1. Click **Settings**.
+2. Under **Google**, find **Mohali, Panchkula, Ludhiana, Jalandhar, Amritsar**.
+3. Tick or untick a service.
+4. Click **Publish**.
 
 **Write a blog article**
 
@@ -351,7 +369,7 @@ To load it back, click **Load edits from a file**, choose the file, then click *
 
 ## Hindi pages
 
-The Hindi pages are under `/hi/`: the home page, the four service groups, all 30 services, the cost tool, booking, team and contact. Every page has a हिंदी / English switch at the top. The area pages (service in each sector) stay in English, and their switch opens the Hindi service page.
+The Hindi pages are under `/hi/`: the home page, the four service groups, all 31 services, the cost tool, booking, team and contact. Every page has a हिंदी / English switch at the top. The area pages (service in each sector) stay in English, and their switch opens the Hindi service page.
 
 Hindi text can be changed in the admin panel (Part 11). The Hindi fonts are cut down to the letters the site uses, to keep pages fast. When new Hindi words are added in the admin panel, the website switches to the full Hindi font by itself, so every letter shows correctly.
 
@@ -372,7 +390,7 @@ The files are still there for bigger changes. Edit the file on GitHub, commit, t
 | Sectors, villages, landmarks | `locations.js` |
 | General questions, conditions, guides | `pages.js` |
 | Doctors and team: names, roles, qualifications | `team.js` |
-| Hand-drawn scenes and their captions | `scenes.js` (drawings), `build.js` (captions, search for `CAP=`) |
+| Areas in Mohali, Panchkula, Ludhiana, Jalandhar, Amritsar, and the Punjab towns | `cities.js` |
 | Hindi text | `hi-home-care.js`, `hi-other.js`, `hi-ui.js` |
 | Prices, booking days and times, reviews, ad IDs | `site-config.json` |
 

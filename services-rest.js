@@ -1,5 +1,17 @@
 export default [
 /* ---------------- PHYSIOTHERAPY ---------------- */
+{slug:'physiotherapy-clinic',cat:'physiotherapy',name:'Physiotherapy at our clinic',key:'Physiotherapy Clinic',tag:'clinic',
+ line:'Hands-on treatment, exercise and electrotherapy with our physiotherapists at SCO 269, Sector 44-C.',
+ intro:['Our physiotherapy clinic is on the first floor of SCO 269, Sector 44-C, Chandigarh. You are treated on a proper treatment bed, with electrotherapy machines that are hard to carry to a home.',
+ 'Dr. Priyanka Pandey (PT) heads the department. The first visit is an assessment: we find what is causing the pain, set a goal you can measure and agree the plan with you.'],
+ for:['Back pain, neck pain, sciatica and slipped disc','Knee pain, frozen shoulder and other joint problems','Sports injuries, sprains and muscle tears','Recovery after a fracture or surgery, once you can travel','Desk-related stiffness and posture pain'],
+ does:[['Assessment','Pain, movement, strength and posture tested and written down.'],['Hands-on treatment','Work on joints and soft tissue where it helps.'],['Electrotherapy','Machines for pain relief, used as a support and not as the whole treatment.'],['Guided exercise','Taught, watched and made harder as you improve.'],['Review','Measured again, so you can see what has changed.'],['Home programme','A short list to do between sessions, so you need fewer of them.']],
+ ready:['X-ray, MRI and doctor’s notes, if you have them','Loose clothes that show the painful joint','A list of medicines you take','Tell us before you come if stairs are difficult: the clinic is on the first floor'],
+ stop:['Numbness between the legs, or loss of bladder or bowel control','Sudden weakness in an arm or leg','Pain after a fall, with deformity or no weight-bearing','A hot, swollen joint with fever'],
+ cost:['Number of sessions planned','Type of problem','One joint or several','Machines used'],
+ faq:[['Do I need an appointment?','It is better to book, so you are not kept waiting. The clinic is open Monday to Saturday, 10 am to 7 pm, and on Sunday by appointment.'],['Where exactly is the clinic?','SCO 269, first floor, Sector 44-C, Chandigarh. Look for the Nirogya Health Care board.'],['Can I start at home and move to the clinic later?','Yes. Many patients start at home after surgery and come to the clinic once they can travel. The same team follows your case.'],['How long is one session?','Usually 40 to 60 minutes.'],['Do I need a doctor’s referral?','Not for common pain. After surgery, bring the surgeon’s instructions.']],
+ rel:['orthopaedic-physiotherapy','sports-injury-physiotherapy','neuro-physiotherapy','physiotherapy-at-home']},
+
 {slug:'physiotherapy-at-home',cat:'physiotherapy',name:'Physiotherapy at home',key:'Physiotherapy at Home',tag:'visit',
  line:'A physiotherapist comes to you with a plan, hands-on treatment and exercises that fit your room.',
  intro:['When walking to the car hurts, a daily trip to a clinic does not make sense. Home physiotherapy removes the journey, and the therapist sees the real obstacles: your stairs, your bed, your bathroom.',

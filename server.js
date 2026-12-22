@@ -21,7 +21,7 @@ const PUB=path.join(DATA,'cms.json'),DRAFT=path.join(DATA,'cms-draft.json'),HIST
 fs.mkdirSync(HIST,{recursive:true});fs.mkdirSync(UPL,{recursive:true});
 let PUBC=readJ(PUB,{}),DRAFTC=readJ(DRAFT,null)||structuredClone(PUBC);
 const BASECFG=JSON.parse(fs.readFileSync('site-config.json','utf8'));
-const SETTABLE=['domain','brand','phone','phone_display','whatsapp','email','address_line','city','pin','clinic_hours','homecare_hours','clinic_hours_hi','homecare_hours_hi','facebook','instagram','google_listing','patients_served','caregivers','gtm_id','google_site_verification','google_indexed_services','tracking','prices','booking','reviews'];
+const SETTABLE=['domain','brand','phone','phone_display','whatsapp','email','address_line','city','pin','clinic_hours','homecare_hours','clinic_hours_hi','homecare_hours_hi','facebook','instagram','google_listing','patients_served','caregivers','gtm_id','google_site_verification','google_indexed_services','google_indexed_other_cities','tracking','prices','booking','reviews'];
 let CFG,MAIN_HOST,REDIR;
 const normP=p=>{let x=String(p).trim().replace(/^https?:\/\/[^/]+/i,'').toLowerCase();if(!x.startsWith('/'))x='/'+x;x=x.split(/[?#]/)[0].replace(/\/{2,}/g,'/');if(!/\.[a-z0-9]{2,5}$/.test(x)&&!x.endsWith('/'))x+='/';return x};
 const DOMAIN_OK=/^https:\/\/[a-z0-9-]+(\.[a-z0-9-]+)+$/;
@@ -52,7 +52,7 @@ if(Object.keys(PUBC).length)rebuild('start');
 const SEC={'X-Content-Type-Options':'nosniff','Referrer-Policy':'strict-origin-when-cross-origin','X-Frame-Options':'SAMEORIGIN','Permissions-Policy':'camera=(), microphone=(), geolocation=()','Strict-Transport-Security':'max-age=15552000'};
 const TYPE={'.html':'text/html; charset=utf-8','.js':'text/javascript; charset=utf-8','.svg':'image/svg+xml','.woff2':'font/woff2','.webp':'image/webp','.png':'image/png','.jpg':'image/jpeg','.xml':'application/xml; charset=utf-8','.txt':'text/plain; charset=utf-8','.json':'application/json'};
 /* addresses from the old website */
-const OLD={'/online-physiotherapy/':'/physiotherapy/online-physiotherapy/','/landing-page/':'/physiotherapy/physiotherapy-at-home/','/partners/':'/about-us/','/about/':'/about-us/','/contact/':'/contact-us/','/investigations/':'/investigation/','/therapies/':'/healing-therapies/','/areas/':'/chandigarh/',
+const OLD={'/online-physiotherapy/':'/physiotherapy/online-physiotherapy/','/landing-page/':'/physiotherapy/physiotherapy-at-home/','/partners/':'/about-us/','/about/':'/about-us/','/contact/':'/contact-us/','/investigations/':'/investigation/','/therapies/':'/healing-therapies/',
  '/services/nursing-care/':'/home-care/nursing-care/','/services/attendant-support/':'/home-care/patient-attendant/','/services/bed-care-management/':'/home-care/bedridden-patient-care/','/services/home-physiotherapy/':'/physiotherapy/physiotherapy-at-home/','/services/post-operative-medical-care/':'/home-care/post-hospital-care/','/services/critical-care-with-ventilator/':'/home-care/icu-critical-care/','/services/elderly-care-services/':'/home-care/elderly-care/','/services/newborn-baby-care/':'/home-care/newborn-baby-care/','/services/mother-care-after-delivery/':'/home-care/mother-care-after-delivery/',
  '/page-sitemap.xml':'/sitemap.xml','/sitemap_index.xml':'/sitemap.xml','/wp-sitemap.xml':'/sitemap.xml','/favicon.ico':'/a/favicon.png'};
 const has=u=>fs.existsSync(path.join(ROOT,u,'index.html.br'));
