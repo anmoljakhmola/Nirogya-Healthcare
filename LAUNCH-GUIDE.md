@@ -139,6 +139,7 @@ The website sends these events to Tag Manager. Use them as triggers:
 | `price_lead` | Someone asked for the exact price in the cost tool |
 | `price_calc` | Someone started using the cost tool (not a lead) |
 | `map_pick` | Someone picked their area on the map |
+| `map_unknown` | Someone searched for a place we have no page for |
 
 For Google Ads, count `lead_form_submit`, `booking_submit`, `price_lead` and `call_click` as conversions. Do not count `callback_open`, `price_calc` or `map_pick`.
 

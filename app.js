@@ -8,14 +8,14 @@ const T=HI?{choose:'चुनें, या पता न हो तो खा�
   okTxt:p=>`आपका अनुरोध हमें मिल गया है। हम आपको ${p} पर कॉल करेंगे। जल्दी हो तो अभी कॉल करें।`,failTxt:'फ़ॉर्म अभी नहीं जा सका। आपकी जानकारी WhatsApp पर तैयार है। नीचे टैप करके भेजें, या हमें कॉल करें।',
   call:n=>'कॉल करें '+n,waMsg:'WhatsApp पर संदेश भेजें',waSend:'WhatsApp पर भेजें',cb:'कॉल बैक का अनुरोध',close:'बंद करें',
   waText:d=>`नमस्ते Nirogya, मैं ${d.name} हूँ। मुझे ${d.service||'देखभाल में मदद'} चाहिए${d.place?', '+d.place+' में':''}। मेरा नंबर ${d.phone} है।${d.extra?' '+d.extra:''}`,
-  area:'आपका इलाका',here:'हमारा क्लिनिक यहीं है। ',far:k=>`हमारे सेक्टर 44-C क्लिनिक से सड़क से ${k.replace('about','लगभग')}। `,reach:'नर्स, अटेंडेंट और फिजियो यहाँ आ सकते हैं।',askIn:n=>`${n} में कॉल का अनुरोध करें`,seeAll:n=>`${n} का पूरा पेज`,notList:'यह हमारी सूची में नहीं है। कॉल करें, शायद हम वहाँ भी आते हों।',
+  area:'आपका इलाका',here:'हमारा क्लिनिक यहीं है। ',far:k=>`हमारे सेक्टर 44-C क्लिनिक से सड़क से ${k.replace('about','लगभग')}। `,reach:'नर्स, अटेंडेंट और फिजियो यहाँ आ सकते हैं।',askIn:n=>`${n} में कॉल का अनुरोध करें`,seeAll:n=>`${n} का पूरा पेज`,notList:n=>`“${n}” के लिए कॉल का अनुरोध करें`,tri:'घर पर देखभाल, फिजियोथेरेपी और जाँच आपके पास आ सकती हैं। या सेक्टर 44-C के हमारे क्लिनिक आइए।',off:'यहाँ हम नर्स, अटेंडेंट और केयरटेकर का इंतज़ाम करते हैं। सब कुछ फ़ोन पर तय होता है।',city:n=>`${n} के सेक्टर और इलाके नक्शे पर हैं। अपना इलाका चुनें।`,unk:'इस जगह का पेज अभी नहीं है। अपना नंबर दीजिए, हम कॉल करके बताएँगे कि वहाँ क्या हो सकता है।',ask:'कॉल का अनुरोध करें',offm:'नक्शे से बाहर',nopg:'पेज नहीं है',
   place:n=>n.replace(/^Sector /,'सेक्टर ')}
  :{choose:'Choose, or leave blank if unsure',cat:{'home-care':'Home care',physiotherapy:'Physiotherapy',investigation:'Tests at home','healing-therapies':'Healing therapies'},villages:'Chandigarh: villages and colonies',sectors:'Chandigarh: sectors',outside:'Somewhere else',
   name:'Please enter your name',phone:'Please enter a valid mobile number',sending:'Sending…',thanks:n=>`Thank you, ${n}`,more:'One more tap needed',
   okTxt:p=>'Your request has reached us. We will call you on '+p+'. If it is urgent, call us now.',failTxt:'We could not send the form just now. Your details are ready on WhatsApp. Tap below to send them, or call us.',
   call:n=>'Call '+n,waMsg:'Send a message on WhatsApp',waSend:'Send on WhatsApp',cb:'Request a callback',close:'Close',
   waText:d=>`Hello Nirogya, I am ${d.name}. I need ${d.service||'help with care'}${d.place?' in '+d.place:''}. My number is ${d.phone}.${d.extra?' '+d.extra:''}`,
-  area:'Your area',here:'Our clinic is right here. ',far:k=>`${k[0].toUpperCase()+k.slice(1)} by road from our clinic in Sector 44-C. `,reach:'Nurses, attendants and physios can reach you here.',askIn:n=>'Ask for a call in '+n,seeAll:n=>'See all care in '+n,notList:'Not on our list. Call us, we may still cover it.',
+  area:'Your area',here:'Our clinic is right here. ',far:k=>`${k[0].toUpperCase()+k.slice(1)} by road from our clinic in Sector 44-C. `,reach:'Nurses, attendants and physios can reach you here.',askIn:n=>'Ask for a call in '+n,seeAll:n=>'See all care in '+n,notList:n=>`Ask us about “${n}”`,tri:'Home care, physiotherapy and tests can come to you here. Or visit our clinic in Sector 44-C.',off:'We arrange nurses, attendants and caretakers for homes here. It is all planned with you over the phone.',city:n=>`Sectors and areas of ${n} are on the map. Pick yours.`,unk:'We do not have a page for this place yet. Leave your number and we will call to tell you what we can do there.',ask:'Ask for a call',offm:'Off the map',nopg:'No page yet',
   place:n=>n};
 const $=(q,r=document)=>r.querySelector(q),$$=(q,r=document)=>[...r.querySelectorAll(q)];
 const calm=matchMedia('(prefers-reduced-motion:reduce)').matches,body=document.body;
@@ -80,7 +80,7 @@ function openForm(pre={}){
   dlg?.remove();dlg=document.createElement('dialog');dlg.className='dl';dlg.setAttribute('aria-label',T.cb);
   const c=tpl.cloneNode(true);c.style.position='relative';c.removeAttribute('id');
   const x=document.createElement('button');x.className='cx';x.type='button';x.setAttribute('aria-label',T.close);x.textContent='×';x.onclick=()=>dlg.close();c.prepend(x);dlg.append(c);body.append(dlg);
-  const f=$('form',c);wire(f);if(pre.service)$('[name=service]',f).value=pre.service;if(pre.place)$('[name=place]',f).value=pre.place;
+  const f=$('form',c);wire(f);if(pre.service)$('[name=service]',f).value=pre.service;if(pre.place){const l=$('[name=place]',f);l.value=pre.place;if(l.value!==pre.place&&l.options){l.add(new Option(pre.place,pre.place));l.value=pre.place}}
   dlg.addEventListener('click',e=>e.target===dlg&&dlg.close());dlg.showModal();$('[name=name]',f).focus();track('callback_open');
 }
 document.addEventListener('click',e=>{
@@ -97,35 +97,55 @@ const bar=$('.bar');if(bar&&forms.length&&'IntersectionObserver'in window){const
 const mx=$('.mx');
 if(mx){
   const pane=$('.mxp',mx),mm=$('.mxm',mx),card=$('.mxc',mx),inp=$('#mxq'),list=$('#mxl');
-  let svg,VB,W=1,H=1,k=1,x=0,y=0,places=[],run=0,draw=0,loading,rt,rt2,tok,hlw,act=-1,hits=[];
+  let svg,VB,W=1,H=1,k=1,x=0,y=0,places=[],off=[],run=0,draw=0,loading,rt,rt2,tok,hlw,pin,ex,act=-1,hits=[],typed='',still,z1=1,seq=0;
+  const BX={chandigarh:[-480,-935,1080,1140],mohali:[-650,150,1180,740],panchkula:[395,-1310,960,1010]},chips=$$('.mxt2 button',mx);
   const ease=t=>t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2;
   const load=()=>loading||(loading=fetch(pane.dataset.src).then(r=>r.text()).then(t=>{mm.innerHTML=t;svg=$('svg',mm);VB=svg.viewBox.baseVal;setup()}));
-  if('IntersectionObserver'in window){const io=new IntersectionObserver(e=>{if(e[0].isIntersecting){load();io.disconnect()}},{rootMargin:'700px'});io.observe(pane)}else load();
+  if('IntersectionObserver'in window){const io=new IntersectionObserver(e=>{if(e[0].isIntersecting){load();io.disconnect()}},{rootMargin:'500px'});io.observe(pane)}else load();
   inp.addEventListener('focus',load,{once:true});
-  const size=()=>{const r=pane.getBoundingClientRect();W=r.width||1;H=r.height||1};
-  const apply=()=>{x=Math.min(0,Math.max(W-W*k,x));y=Math.min(0,Math.max(H-H*k,y));mm.style.transform=`translate3d(${x}px,${y}px,0) scale(${k})`;pane.classList.toggle('zm',k>1.02)};
+  const size=()=>{const r=pane.getBoundingClientRect();W=r.width||1;H=r.height||1},kmax=()=>Math.max(3.2,Math.min(8,VB.width/W*1.15));
+  const apply=()=>{x=Math.min(0,Math.max(W-W*k,x));y=Math.min(0,Math.max(H-H*k,y));mm.style.transform=`translate3d(${x}px,${y}px,0) scale(${k})`;pane.classList.toggle('zm',k>1.02);
+    const u=W*k/VB.width;pane.classList.toggle('lo',u*34<8.4);const z=Math.max(1,Math.min(2.3,.52/u));if(Math.abs(z-z1)>.04){z1=z;pin.setAttribute('transform',`scale(${z})`);rt.style.strokeWidth=15*z;rt2.style.strokeWidth=3.2*z}
+    /* the drawing is a layer while it moves, and is redrawn sharp when it stops */
+    pane.classList.add('mv');clearTimeout(still);still=setTimeout(()=>pane.classList.remove('mv'),180)};
   const sx=v=>(v-VB.x)/VB.width*W,sy=v=>(v-VB.y)/VB.height*H;
-  const to=(k2,x2,y2,d=700)=>{const k0=k,x0=x,y0=y,id=++run,t0=performance.now();if(calm)d=0;
-    (function f(n){if(id!==run)return;const p=d?Math.min(1,(n-t0)/d):1,e=ease(p);k=k0+(k2-k0)*e;x=x0+(x2-x0)*e;y=y0+(y2-y0)*e;apply();p<1&&requestAnimationFrame(f)})(t0)};
-  const zoomAt=(f,cx,cy,d=260)=>{const k2=Math.max(1,Math.min(5,k*f)),x2=cx-(cx-x)*k2/k,y2=cy-(cy-y)*k2/k;if(!d){k=k2;x=x2;y=y2;apply()}else to(k2,x2,y2,d)};
+  const to=(k2,x2,y2,d=700)=>{const k0=k,x0=x,y0=y,id=++run,t0=performance.now();if(calm)d=0;x2=Math.min(0,Math.max(W-W*k2,x2));y2=Math.min(0,Math.max(H-H*k2,y2));
+    (function f(n){if(id!==run)return;const p=d?Math.max(0,Math.min(1,(n-t0)/d)):1,e=ease(p);k=k0+(k2-k0)*e;x=x0+(x2-x0)*e;y=y0+(y2-y0)*e;apply();p<1&&requestAnimationFrame(f)})(t0);return id};
+  const box=([a,b,w,h],d=900)=>{const k2=Math.max(1,Math.min(kmax(),W/(w/VB.width*W),H/(h/VB.height*H)));return to(k2,W/2-(sx(a+w/2))*k2,H/2-(sy(b+h/2))*k2,d)};
+  const chip=c=>chips.forEach(b=>b.setAttribute('aria-pressed',b.dataset.c===c));
+  const show=(c,d)=>{chip(c);c==='all'?to(1,0,0,d):box(BX[c],d)};
+  const zoomAt=(f,cx,cy,d=260)=>{const k2=Math.max(1,Math.min(kmax(),k*f)),x2=cx-(cx-x)*k2/k,y2=cy-(cy-y)*k2/k;if(!d){k=k2;x=x2;y=y2;apply()}else to(k2,x2,y2,d)};
   const road=(px,py)=>{const m=Math.round(py+(0>py?66:-66)),r=14,s=Math.sign(px)||1,u=Math.sign(m)||1;if(Math.abs(px)<30)return`M0 0V${m}`;if(Math.abs(m)<20)return`M0 0H${px}`;return`M0 0V${m-u*r}Q0 ${m} ${s*r} ${m}H${px}`};
-  function setup(){size();rt=$('.rt',svg);rt2=$('.rt2',svg);tok=$('.tok',svg);hlw=$('.hlw',svg);
-    places=$$('a[data-n]',svg).map(a=>{a.setAttribute('tabindex','-1');return{a,n:a.dataset.n,x:+a.dataset.x,y:+a.dataset.y,k:a.dataset.k,h:a.getAttribute('href'),t:!!$('text',a),s:(a.dataset.n+'|'+a.dataset.a).toLowerCase()}});
+  function setup(){size();rt=$('.rt',svg);rt2=$('.rt2',svg);tok=$('.tok',svg);hlw=$('.hlw',svg);pin=$('.pin',svg);ex=$('.ex',svg);
+    places=$$('a[data-n]',svg).map(a=>{a.setAttribute('tabindex','-1');const d=a.dataset;return{a,n:d.n,x:+d.x,y:+d.y,k:d.k,f:d.f||d.n,w:+d.w,ht:+d.h,h:a.getAttribute('href'),t:!!d.w,c:a.parentNode.getAttribute('class').slice(2),s:(d.n+'|'+(d.a||'')).toLowerCase()}});
+    const on=new Set(places.map(p=>p.n));off=P.filter(p=>typeof p[2]==='string'&&!on.has(p[1])).map(([sl,n,g,al])=>{const own=g===n,tri=own&&BX[sl]?sl:'',cs=g.toLowerCase();return{n,f:n,h:own?`/${sl}/`:g==='Punjab'?`/punjab/${sl}/`:`/${cs}/${sl}/`,o:1,tri,g:own||g==='Punjab'?'Punjab':g,s:(n+'|'+(al||'')).toLowerCase(),south:/patiala|sangrur|barnala|bathinda/.test(sl)}});
+    off.push({n:'Chandigarh',f:'',h:'/chandigarh/',o:1,tri:'chandigarh',s:'chandigarh'});
     apply();'ResizeObserver'in window&&new ResizeObserver(()=>{size();apply()}).observe(pane);
+    const st=mx.dataset.start;if(st&&st!=='all')show(st,0);
     if(inp.value.trim())suggest()}
-  function pick(p,user){if(!p)return;if(user&&inp)inp.value=p.n;places.forEach(q=>q.a.classList.toggle('on',q===p));
-    hlw.setAttribute('transform',`translate(${p.x} ${p.y}) scale(${p.t?1:.42})`);hlw.setAttribute('opacity','1');
-    const d=road(p.x,p.y)+(p.t?'':`V${p.y}`);rt.setAttribute('d',d);rt2.setAttribute('d',d);rt2.classList.remove('in');const L=rt.getTotalLength(),id=++draw,t0=performance.now(),D=calm?0:Math.min(1700,600+L*1.3);rt.style.strokeDasharray=L;
-    (function f(n){if(id!==draw)return;const q=D?Math.min(1,(n-t0)/D):1,e=ease(q),pt=rt.getPointAtLength(L*e);rt.style.strokeDashoffset=L*(1-e);tok.setAttribute('transform',`translate(${pt.x.toFixed(1)} ${pt.y.toFixed(1)})`);q<1?requestAnimationFrame(f):rt2.classList.add('in')})(t0);
-    card.innerHTML='<p class="hand"></p><h3></h3><p></p><div class="mxa"><button class="b" type="button" data-cb=""></button><a class="tl"></a></div>';$('.hand',card).textContent=T.area;
-    const pn=T.place(p.n),ps=pn.replace(/ \(.*\)$/,'');$('h3',card).textContent=pn;$('p:not(.hand)',card).textContent=(p.n==='Sector 44'?T.here:T.far(p.k))+T.reach;
-    const b=$('button',card);b.dataset.pl=p.n;b.textContent=T.askIn(ps);const a=$('a',card);a.href=p.h;a.textContent=T.seeAll(ps);
-    if(user){$$('[name=place]').forEach(s=>{if([...s.options].some(o=>o.value===p.n))s.value=p.n});track('map_pick',{place:p.n});
-      const cx=(sx(0)+sx(p.x))/2,cy=(sy(0)+sy(p.y))/2,bw=Math.abs(sx(p.x)-sx(0))+W*.3,bh=Math.abs(sy(p.y)-sy(0))+H*.3,fit=Math.min(W/bw,H/bh),want=W<560?2.1:W<800?1.6:1.3;
-      const k2=Math.max(1,Math.min(fit,Math.max(k,want),4));to(k2,W/2-cx*k2,H/2-cy*k2)}}
+  function note(title,txt,p){card.innerHTML='<p class="hand"></p><h3></h3><p></p><div class="mxa"><button class="b" type="button" data-cb=""></button><a class="tl"></a></div>';$('.hand',card).textContent=T.area;$('h3',card).textContent=title;$('p:not(.hand)',card).textContent=txt;
+    const b=$('button',card),a=$('a',card);b.dataset.pl=p.f??p.n;b.textContent=T.ask;if(p.h){const s=title.replace(/ \(.*\)$/,'');a.href=p.h;a.textContent=T.seeAll(s)}else a.remove();
+    if(!calm)card.animate([{opacity:.2,transform:'translateY(10px)'},{opacity:1,transform:'none'}],{duration:420,easing:'cubic-bezier(.2,.7,.2,1)'})}
+  const setForms=v=>$$('[name=place]').forEach(s=>{if([...s.options||[]].some(o=>o.value===v))s.value=v});
+  /* the route is drawn from the clinic to the place */
+  function line(d){rt.setAttribute('d',d);rt2.setAttribute('d',d);rt2.classList.remove('in');const L=rt.getTotalLength(),id=++draw,t0=performance.now(),D=calm?0:Math.min(1700,600+L*.9);rt.style.strokeDasharray=L;
+    return new Promise(ok=>(function f(n){if(id!==draw)return;const q=D?Math.max(0,Math.min(1,(n-t0)/D)):1,e=ease(q),pt=rt.getPointAtLength(L*e);rt.style.strokeDashoffset=L*(1-e);tok.setAttribute('transform',`translate(${pt.x.toFixed(1)} ${pt.y.toFixed(1)}) scale(${z1})`);tok.setAttribute('opacity',q<1||!L?1:0);q<1?requestAnimationFrame(f):(rt2.classList.add('in'),ok())})(t0))}
+  function pick(p,user){if(!p)return;const me=++seq;if(user&&inp)inp.value=p.n;places.forEach(q=>q.a.classList.toggle('on',q===p));ex.setAttribute('opacity','0');
+    if(p.o){hlw.setAttribute('opacity','0');
+      if(p.tri){line('M0 0');show(p.tri);return note(p.n,T.city(p.n),p)}
+      chip('all');to(1,0,0,800);const tx=$('text',ex),rc=$('rect',ex),nm=p.n.replace(/,.*| \(.*/,'');tx.textContent=p.south?nm+' ↓':'← '+nm;const w=Math.max(170,(nm.length+3)*(pane.classList.contains('lo')||W*1/VB.width*34<8.4?35:27));rc.setAttribute('width',w);rc.setAttribute('x',0);tx.setAttribute('x',w/2);
+      const ey=p.south?838:620,exx=p.south?620:-630;ex.setAttribute('transform',`translate(${exx} ${ey})`);line(road(exx+(p.south?w/2:w),ey+(p.south?-34:0))+(p.south?`V${ey-34}`:`V${ey}`)).then(()=>me===seq&&ex.setAttribute('opacity','1'));
+      note(p.n,T.off,p);if(user){setForms(p.f);track('map_pick',{place:p.n})}return}
+    hlw.setAttribute('transform',`translate(${p.x} ${p.y})`);hlw.setAttribute('opacity','1');const h=hlw.firstChild,hw=p.t?p.w:34,hh=p.t?p.ht:34;h.setAttribute('x',-hw/2);h.setAttribute('y',-hh/2);h.setAttribute('width',hw);h.setAttribute('height',hh);h.setAttribute('rx',p.t?10:17);
+    const done=line(road(p.x,p.y)+(p.t&&p.ht>100?'':`V${p.t?p.y+(p.y<0?1:-1)*p.ht/2:p.y}`));
+    const pn=T.place(p.n);note(pn,p.k?(p.n==='Sector 44'?T.here:T.far(p.k))+T.reach:T.tri,p);$('button',card).textContent=T.askIn(pn.replace(/ \(.*\)$/,''));
+    if(user){setForms(p.f);track('map_pick',{place:p.n});chip(p.c);
+      /* the camera first shows the whole way, then goes in to the place */
+      const w=Math.abs(p.x)+420,hh2=Math.abs(p.y)+420,want=Math.min(kmax(),VB.width/W*(W<560?.62:.74)),k1=box([Math.min(0,p.x)-210,Math.min(0,p.y)-250,w,hh2],760);
+      done.then(()=>{if(run!==k1||k>=want*.86)return;const k2=Math.max(want,k);to(k2,W/2-sx(p.x)*k2,H/2-sy(p.y)*k2,900)})}}
   /* pointers */
   const pts=new Map();let moved=0,t0=0,vx=0,vy=0,lt=0;
-  pane.addEventListener('pointerdown',e=>{if(e.target.closest('.mxz')||!svg)return;pts.set(e.pointerId,{x:e.clientX,y:e.clientY});run++;if(pts.size===1){moved=0;t0=performance.now();vx=vy=0;lt=t0}if(pts.size>1||k>1.02)try{pane.setPointerCapture(e.pointerId)}catch{}});
+  pane.addEventListener('pointerdown',e=>{if(e.target.closest('.mxz')||!svg)return;seq++;pts.set(e.pointerId,{x:e.clientX,y:e.clientY});run++;if(pts.size===1){moved=0;t0=performance.now();vx=vy=0;lt=t0}if(pts.size>1||k>1.02)try{pane.setPointerCapture(e.pointerId)}catch{}});
   pane.addEventListener('pointermove',e=>{const p=pts.get(e.pointerId);if(!p)return;const r=pane.getBoundingClientRect();
     if(pts.size===2){const [a,b]=[...pts.values()],d0=Math.hypot(a.x-b.x,a.y-b.y);p.x=e.clientX;p.y=e.clientY;const [c,f]=[...pts.values()],d1=Math.hypot(c.x-f.x,c.y-f.y);if(d0>0)zoomAt(d1/d0,(c.x+f.x)/2-r.left,(c.y+f.y)/2-r.top,0);moved=99;return}
     const dx=e.clientX-p.x,dy=e.clientY-p.y;p.x=e.clientX;p.y=e.clientY;moved+=Math.abs(dx)+Math.abs(dy);
@@ -138,18 +158,25 @@ if(mx){
   pane.addEventListener('wheel',e=>{if(!e.ctrlKey||!svg)return;e.preventDefault();const r=pane.getBoundingClientRect();zoomAt(Math.exp(-e.deltaY*.012),e.clientX-r.left,e.clientY-r.top,0)},{passive:false});
   pane.addEventListener('dblclick',e=>{const r=pane.getBoundingClientRect();zoomAt(1.8,e.clientX-r.left,e.clientY-r.top)});
   pane.addEventListener('keydown',e=>{const m={ArrowLeft:[40,0],ArrowRight:[-40,0],ArrowUp:[0,40],ArrowDown:[0,-40]}[e.key];if(m&&k>1.02){e.preventDefault();x+=m[0];y+=m[1];apply()}else if(e.key==='+'||e.key==='=')zoomAt(1.5,W/2,H/2);else if(e.key==='-')zoomAt(1/1.5,W/2,H/2)});
-  $$('.mxz button',mx).forEach(b=>b.addEventListener('click',()=>{load().then(()=>{const z=+b.dataset.z;z?zoomAt(z,W/2,H/2,320):to(1,0,0,600)})}));
+  $$('.mxz button',mx).forEach(b=>b.addEventListener('click',()=>{load().then(()=>{const z=+b.dataset.z;z?zoomAt(z,W/2,H/2,320):show('all',700)})}));
+  chips.forEach(b=>b.addEventListener('click',()=>load().then(()=>show(b.dataset.c))));
   /* search */
-  const norm=v=>v.trim().toLowerCase().replace(/\s+/g,' ').replace(/^(sector|sec|s)\s*(?=\d)/,'sector ').replace(/^(\d+[a-z]?)$/,'sector $1');
-  function suggest(){const q=norm(inp.value);act=-1;if(!q||!places.length){list.hidden=true;inp.setAttribute('aria-expanded','false');return}
-    hits=places.map(p=>{const n=p.n.toLowerCase();const sc=n===q?0:n.startsWith(q)?1:n.split(/[ (,]+/).some(w=>w.startsWith(q))?2:n.includes(q)?3:p.s.includes(q)?4:9;return[sc,p]}).filter(h=>h[0]<9).sort((a,b)=>a[0]-b[0]||a[1].n.length-b[1].n.length).slice(0,6).map(h=>h[1]);
-    list.innerHTML='';hits.forEach((p,i)=>{const li=document.createElement('li');li.id='mxo'+i;li.setAttribute('role','option');li.innerHTML='<span></span><small></small>';li.firstChild.textContent=p.n;li.lastChild.textContent=p.k;li.addEventListener('pointerdown',e=>{e.preventDefault();choose(p)});list.append(li)});
-    if(!hits.length){const li=document.createElement('li');li.className='no';li.textContent=T.notList;list.append(li)}
+  const flat=v=>v.toLowerCase().replace(/[,().]/g,' ').replace(/\s+/g,' ').trim(),norm=v=>flat(v).replace(/^(sector|sec|s)\s*-?\s*(?=\d)/,'sector ').replace(/^(phase|ph)\s*-?\s*(?=\d)/,'phase ').replace(/^(\d+[a-z]?)$/,'sector $1');
+  /* small spelling mistakes are forgiven */
+  const gap=(a,b)=>{let r=[...Array(b.length+1).keys()];for(let i=1;i<=a.length;i++){let q=r[0];r[0]=i;for(let j=1;j<=b.length;j++){const c=r[j];r[j]=Math.min(r[j]+1,r[j-1]+1,q+(a[i-1]!==b[j-1]));q=c}}return r[b.length]};
+  function suggest(){const q=norm(inp.value);act=-1;typed=inp.value.trim().slice(0,60);if(!q||!places.length){list.hidden=true;hits=[];inp.setAttribute('aria-expanded','false');return}
+    const all=[...places,...off],top=a=>a.sort((a,b)=>a[0]-b[0]||(a[1].o?1:0)-(b[1].o?1:0)||a[1].n.length-b[1].n.length).slice(0,7).map(h=>h[1]);
+    hits=top(all.map(p=>{const n=flat(p.n);const sc=n===q||(p.tri&&n===q)?0:n.startsWith(q+' ')?1:n.startsWith(q)?1.5:n.split(' ').some(w=>w.startsWith(q))?2:n.includes(q)?3:p.s.includes(q)?4:9;return[sc,p]}).filter(h=>h[0]<9));
+    if(!hits.length&&q.length>3&&!/\d/.test(q))hits=top(all.map(p=>{const n=flat(p.n);return[Math.min(gap(q,n),gap(q,n.split(' ').slice(0,q.split(' ').length).join(' '))),p]}).filter(h=>h[0]<=(q.length>6?2:1)));
+    const exact=hits.some(h=>flat(h.n)===q);if(!exact&&q.length>2)hits.push({n:typed,f:typed,u:1});
+    list.innerHTML='';hits.forEach((p,i)=>{const li=document.createElement('li');li.id='mxo'+i;li.setAttribute('role','option');li.innerHTML='<span></span><small></small>';li.firstChild.textContent=p.u?T.notList(p.n):p.n;li.lastChild.textContent=p.u?'':p.k||(p.o&&!p.tri?T.offm:'');if(p.u)li.className='no';li.addEventListener('pointerdown',e=>{e.preventDefault();choose(p)});list.append(li)});
     list.hidden=false;inp.setAttribute('aria-expanded','true')}
-  function choose(p){inp.value=p.n;list.hidden=true;inp.setAttribute('aria-expanded','false');pick(p,1);const r=pane.getBoundingClientRect();if(r.top<0||r.bottom>innerHeight)pane.scrollIntoView({block:'center',behavior:calm?'auto':'smooth'})}
+  function choose(p){inp.value=p.n;list.hidden=true;inp.setAttribute('aria-expanded','false');inp.blur();
+    if(p.u){seq++;places.forEach(q=>q.a.classList.remove('on'));hlw.setAttribute('opacity','0');ex.setAttribute('opacity','0');line('M0 0');show('all',800);$$('[name=place]').forEach(s=>s.options&&s.add(new Option(p.n,p.n)));hits=[];track('map_unknown',{place:p.n});note(p.n,T.unk,p);if(innerWidth<1000)card.scrollIntoView({block:'center',behavior:calm?'auto':'smooth'});return}
+    pick(p,1);const r=pane.getBoundingClientRect();if(innerWidth<1000||r.top<0||r.bottom>innerHeight)$('.mxw',mx).scrollIntoView({block:innerWidth<1000?'start':'center',behavior:calm?'auto':'smooth'})}
   inp.addEventListener('input',()=>load().then(suggest));
   inp.addEventListener('keydown',e=>{const n=hits.length;if(e.key==='ArrowDown'||e.key==='ArrowUp'){if(!n)return;e.preventDefault();act=(act+(e.key==='ArrowDown'?1:-1)+n)%n;$$('li',list).forEach((l,i)=>l.setAttribute('aria-selected',i===act));inp.setAttribute('aria-activedescendant','mxo'+act)}
-    else if(e.key==='Enter'){e.preventDefault();load().then(()=>{if(!hits.length)suggest();hits.length&&choose(hits[Math.max(0,act)])})}else if(e.key==='Escape'){list.hidden=true}});
+    else if(e.key==='Enter'){e.preventDefault();load().then(()=>{if(!hits.length||norm(inp.value)!==norm(typed))suggest();hits.length&&choose(hits[Math.max(0,act)])})}else if(e.key==='Escape'){list.hidden=true}});
   inp.addEventListener('blur',()=>setTimeout(()=>{list.hidden=true;inp.setAttribute('aria-expanded','false')},150));
   document.addEventListener('change',e=>{if(e.target.name==='place'&&places.length){const p=places.find(q=>q.n===e.target.value);p&&pick(p,0)}});
 }
@@ -216,11 +243,16 @@ $$('.bkg').forEach(B=>{const D=JSON.parse(B.dataset.bk),f=$('form',B),days=$('.b
   idle(()=>{if(sel.dataset.pre){sel.value=sel.dataset.pre;mode0()}upd()});
 });
 
-/* ---------- sections ease in as they arrive. Nothing is hidden if this does not run ---------- */
-if(!calm&&'IntersectionObserver'in window&&body.animate)idle(()=>{const q='.sec h2,.rv,.sv>a,.tc,.p,.ch2>article,.cv>a,.tm>li,.jr>li,.vp,.rvx,.st';let n=0,t=0;
-  const io=new IntersectionObserver(es=>{const now=performance.now();if(now-t>120)n=0;t=now;for(const e of es){if(!e.isIntersecting)continue;io.unobserve(e.target);
-    e.target.animate([{opacity:0,transform:'translateY(18px)'},{opacity:1,transform:'none'}],{duration:640,delay:Math.min(n++,5)*70,easing:'cubic-bezier(.2,.7,.2,1)',fill:'backwards'})}});
-  $$(q).forEach(e=>{if(e.getBoundingClientRect().top>innerHeight&&!e.parentElement.closest(q))io.observe(e)})});
+/* ---------- motion. Nothing is hidden if this does not run, and it is off for people who ask for less motion ---------- */
+/* a picture that is tapped grows into the picture on the next page */
+if(!calm&&'onpagereveal'in window)document.addEventListener('click',e=>{const a=e.target.closest('a[href^="/"]');if(!a||e.ctrlKey||e.metaKey||e.shiftKey)return;const im=$('img',a)||a.closest('.p')&&$('.pi img',a.closest('.p'));
+  $$('.sc img').forEach(i=>i.style.viewTransitionName='none');if(im&&!a.closest('.hd')){const b=im.getBoundingClientRect();if(b.bottom>0&&b.top<innerHeight)im.style.viewTransitionName='ph'}},true);
+addEventListener('pageshow',e=>{if(e.persisted)$$('img').forEach(i=>{i.style.viewTransitionName=''})});
+if(!calm&&'IntersectionObserver'in window&&body.animate)idle(()=>{const E='cubic-bezier(.16,.8,.24,1)',U='.sec .lead,.rv,.sv>a,.tc,.ch2>article,.cv>a,.tm>li,.jr>li,.vp,.rvx,.st,.mxs,.mxw,.mxc,.p .pt,.q,.lk4>div,.ck li',H='.sec h2';let n=0,t=0;
+  const io=new IntersectionObserver(es=>{const now=performance.now();if(now-t>110)n=0;t=now;for(const e of es){if(!e.isIntersecting)continue;const el=e.target;io.unobserve(el);const d=Math.min(n++,6)*65;
+    if(el.matches(H))el.animate([{clipPath:'inset(0 0 100% 0)',transform:'translateY(.7em)'},{clipPath:'inset(-10% -10% -20% -10%)',transform:'none'}],{duration:820,delay:d,easing:E,fill:'backwards'});
+    else el.animate([{opacity:0,transform:'translate3d(0,34px,0) scale(.985)'},{opacity:1,transform:'none'}],{duration:780,delay:d,easing:E,fill:'backwards'})}},{rootMargin:'0px 0px -6% 0px'});
+  $$(U+','+H).forEach(e=>{if(e.getBoundingClientRect().top>innerHeight*.98&&!e.parentElement.closest(U))io.observe(e)})});
 
 /* ---------- Google reviews ---------- */
 const rvs=$$('[data-rv]');
