@@ -5,7 +5,7 @@
 */
 
 // Emails that should get an alert. Add more with commas.
-const ALERT_EMAILS = 'nirogya.careathome@gmail.com';
+const ALERT_EMAILS = 'nirogya.chd@gmail.com';
 
 const COLUMNS = ['Time', 'Name', 'Phone', 'Service', 'Area', 'Status', 'Page', 'Source', 'Campaign', 'Keyword', 'Google click ID'];
 

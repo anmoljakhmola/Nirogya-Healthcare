@@ -26,7 +26,7 @@ export default [
  art:{t:'joint',k:'knee',label:'Range of motion',note:'We measure the angle at the first visit and again as you improve.'}},
 
 {slug:'orthopaedic-physiotherapy',cat:'physiotherapy',name:'Orthopaedic physiotherapy',key:'Orthopaedic Physiotherapy',tag:'visit',
- line:'For backs, necks, knees, shoulders and recovery after fractures or joint surgery.',
+ line:'For back, neck, knees, shoulder and recovery after fractures or joint surgery.',
  intro:['Most joint and back pain gets better with the right movement, not with more rest. The skill is in knowing which movement, how much, and when to push.',
  'We treat pain first so that you can move, then rebuild strength around the joint so that it does not come back every winter.'],
  for:['Back pain, neck pain, sciatica and slipped disc (PIVD)','Knee pain and osteoarthritis','Frozen shoulder and rotator cuff injury','Tennis elbow, golfer’s elbow, bursitis and tendinitis','Scoliosis, spondylolisthesis, rheumatoid arthritis, and rehab after fractures or surgery'],

@@ -89,7 +89,7 @@ dialog.dl{border:0;padding:0;background:none;width:min(440px,calc(100vw - 24px))
 /* healing therapies, with pictures */
 .thr{background:#E3E9E0}.tg{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:30px 22px;margin-top:34px}
 .tc{text-decoration:none;display:block}.ti2{display:block;overflow:hidden;border-radius:6px;background:#CDD6CD}.tc h3{margin:14px 0 6px;font-size:1.35rem}.tc p{color:var(--ink2);line-height:1.42}.tc:hover h3{text-decoration:underline;text-underline-offset:.16em}
-@media(min-width:1101px){.tg{grid-template-columns:repeat(12,minmax(0,1fr))}.tc{grid-column:span 3}.tc:nth-child(-n+3){grid-column:span 4}}
+@media(min-width:1101px){.tg{grid-template-columns:repeat(12,minmax(0,1fr))}.tc{grid-column:span 3}.tc:nth-child(-n+3),.t6 .tc{grid-column:span 4}}
 /* clinic or home */
 .ch2{display:grid;grid-template-columns:1fr 1fr;gap:22px;margin-top:34px}.ch2 article{background:var(--card);border-radius:8px;overflow:hidden;display:flex;flex-direction:column}.fc2{background:var(--yellow);aspect-ratio:16/9;display:flex;justify-content:center;overflow:hidden;padding:0 3%}.fc2 .ph{flex:0 0 49%;align-self:end}.fc2 .ph:before{display:none}.ch2 .cb2{padding:24px clamp(20px,2.4vw,32px) 30px}.ch2 img{aspect-ratio:16/9}.ch2 h3{font-size:1.8rem;margin-bottom:8px}.ch2 li:last-child{border:0}.ch2 .ctas{margin-top:18px}
 /* cities */
