@@ -10,6 +10,6 @@ export const TEAM=[
 export const PHOTO={
  reception:{w:[1400,800],h:1050,alt:'Reception desk and gold logo wall at the Nirogya Healthcare clinic, Sector 44-C, Chandigarh'},
  emblem:{w:[1000,600],h:609,alt:'Nirogya Healthcare logo in gold on the clinic wall'},
- room:{w:[1100,700],h:686,alt:'Physiotherapy room with treatment bed and electrotherapy machines at the Nirogya clinic'},
+ treatroom:{w:[1100,700],h:686,alt:'Physiotherapy room with treatment bed and electrotherapy machines at the Nirogya clinic'},
  sign:{w:[802],h:234,alt:'Nirogya Health Care signboard outside the clinic at SCO 269, Sector 44-C'}
 };

@@ -236,6 +236,8 @@ http.createServer(async(req,res)=>{try{
   const clean=p.toLowerCase().replace(/\/{2,}/g,'/').replace(/\/index\.(html?|php)$/,'/').replace(/[^/]$/,m=>m+(/\.[a-z0-9]{2,5}$/.test(p)?'':'/'));
   /* redirects added in the admin panel come first, then the old website's addresses */
   const rd=REDIR.get(clean);if(rd)return go(res,rd.to+(rd.to.includes('?')?'':u.search),rd.code);
+  /* a therapy the clinic no longer offers: all its pages go to the therapies page */
+  {const m=clean.match(/^(\/hi)?\/healing-therapies\/clinical-hypnotherapy\//);if(m)return go(res,(m[1]||'')+'/healing-therapies/')}
   if(OLD[clean]||OLD[clean+'/'])return go(res,(OLD[clean]||OLD[clean+'/'])+u.search);
   if(!/^[a-z0-9/-]+$/.test(clean))return sendFile(req,res,path.join(ROOT,'404/index.html.br'),404);
   if(clean!==p&&has(clean))return go(res,clean+u.search);
