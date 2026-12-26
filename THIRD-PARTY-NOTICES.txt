@@ -12,6 +12,6 @@ Map positions and distances
 
 Pictures
   pic-reception4, pic-front, pic-treatment, pic-consult, pic-lounge and clinic-*: photos of the Nirogya clinic.
-  pic-bedside, pic-ecg: AI-generated in Canva. pic-stones, pic-lamp: computer-rendered.
+  pic-bedside, pic-ecg: AI-generated in Canva. pic-lamp: computer-rendered.
   pic-in-*: AI-generated (ChatGPT, Gemini), supplied by the website owner.
   These show no real patients or staff. Replace them with real clinic photos in the admin panel when available.
